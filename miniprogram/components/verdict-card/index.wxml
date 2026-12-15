@@ -1,0 +1,92 @@
+<view class="vcard" wx:if="{{badge}}">
+  <view class="updated" wx:if="{{updated}}">💡 已根据补充信息更新结论</view>
+
+  <view class="head">
+    <view class="badge {{badge.tone}}">{{badge.label}}</view>
+    <view class="price">{{priceText}}</view>
+  </view>
+
+  <view class="one-liner">{{oneLiner}}</view>
+
+  <view class="meter">
+    <view class="meter-row">
+      <text class="muted">吃灰概率</text>
+      <text class="meter-num">{{dust}}%</text>
+    </view>
+    <view class="meter-bar"><view class="meter-fill" style="width: {{dust}}%"></view></view>
+  </view>
+
+  <view class="block" wx:if="{{radar.length}}">
+    <view class="block-title">🔎 避雷雷达</view>
+    <view class="radar-item" wx:for="{{radar}}" wx:key="dimension">
+      <view class="badge {{item.tone}}">{{item.riskLabel}}风险</view>
+      <view class="radar-body">
+        <view class="radar-dim">{{item.dimension}}</view>
+        <view class="radar-detail">{{item.detail}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="block" wx:if="{{hasSize}}">
+    <view class="block-title">📏 尺码建议</view>
+    <view wx:if="{{sizeAdvice.recommended_size}}" class="size-rec">推荐码：{{sizeAdvice.recommended_size}}</view>
+    <view wx:if="{{sizeAdvice.comparison_note}}" class="muted">{{sizeAdvice.comparison_note}}</view>
+  </view>
+
+  <view class="block" wx:if="{{missing.length}}">
+    <view class="block-title">⚠️ 证据缺口</view>
+    <view class="missing-item" wx:for="{{missing}}" wx:key="*this">· {{item}}</view>
+  </view>
+
+  <view class="block" wx:if="{{pk}}">
+    <view class="block-title">⚖️ 多款对比</view>
+    <view class="winner" wx:if="{{pk.winner_candidate_id}}">🏆 推荐：{{pk.winner_candidate_id}} 款</view>
+    <view class="winner" wx:else>🏳️ 全员劝退，不建议任何一款</view>
+    <view class="muted">{{pk.reason}}</view>
+    <view class="pk-cand" wx:for="{{pk.candidates}}" wx:key="candidate_id">
+      <view class="pk-cand-head">
+        <text class="pk-cand-id">款 {{item.candidate_id}}</text>
+        <text class="badge {{item.tone}}">{{item.verdictLabel}}</text>
+        <text class="pk-price">{{item.priceText}}</text>
+      </view>
+      <view class="muted" wx:if="{{item.fit_comment}}">版型：{{item.fit_comment}}</view>
+      <view class="muted" wx:if="{{item.care_comment}}">洗护：{{item.care_comment}}</view>
+      <view class="muted" wx:if="{{item.match_comment}}">搭配：{{item.match_comment}}</view>
+    </view>
+  </view>
+
+  <view class="block" wx:if="{{match}}">
+    <view class="block-title">👗 衣橱匹配</view>
+    <view class="muted" wx:if="{{match.status === 'insufficient_data'}}">衣橱数据不足，暂无法进行撞款比对（先录几件衣服吧）。</view>
+    <view class="muted" wx:elif="{{match.status === 'orphan'}}">衣橱里暂时没有明显同款或可搭配单品。</view>
+
+    <block wx:if="{{match.matched.length}}">
+      <view class="match-label green">✅ 可搭配</view>
+      <view class="match-item" wx:for="{{match.matched}}" wx:key="id">
+        <image class="thumb" src="{{item._url}}" mode="aspectFill" />
+        <view class="match-info">
+          <view>{{item.name}}</view>
+          <view class="muted">{{item.color}} · {{item.statusLabel}}</view>
+        </view>
+      </view>
+    </block>
+
+    <block wx:if="{{match.clash.length}}">
+      <view class="match-label red">⚠️ 撞款风险</view>
+      <view class="match-item" wx:for="{{match.clash}}" wx:key="id">
+        <image class="thumb" src="{{item._url}}" mode="aspectFill" />
+        <view class="match-info">
+          <view>{{item.name}}</view>
+          <view class="muted">{{item.color}} · {{item.statusLabel}}</view>
+        </view>
+      </view>
+    </block>
+
+    <view class="muted tip" wx:if="{{match.tips.length}}">💡 {{match.tips[0]}}</view>
+  </view>
+
+  <view class="block" wx:if="{{pitfalls.length}}">
+    <view class="block-title">⚡ 可沉淀为避雷规则</view>
+    <view class="chip" wx:for="{{pitfalls}}" wx:key="*this">{{item}}</view>
+  </view>
+</view>

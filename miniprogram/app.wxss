@@ -1,0 +1,117 @@
+page {
+  background: #FAF8F5;
+  color: #1C1917;
+  font-size: 28rpx;
+  line-height: 1.5;
+  --canvas: #FAF8F5;
+  --ink: #1C1917;
+  --muted: #8A837B;
+  --line: #EAE3DA;
+  --card: #FFFFFF;
+  --green: #4F8A54;
+  --amber: #C08A2D;
+  --red: #C8553D;
+  --coral: #E07A5F;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 24rpx;
+  padding: 28rpx;
+  box-shadow: 0 6rpx 24rpx rgba(28, 25, 23, 0.05);
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  margin: 32rpx 8rpx 16rpx;
+}
+
+.muted { color: var(--muted); }
+
+.btn {
+  border-radius: 20rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 1;
+  padding: 26rpx 0;
+  text-align: center;
+  border: none;
+}
+.btn::after { border: none; }
+
+.btn-primary { background: var(--ink); color: #FFFFFF; }
+.btn-coral { background: var(--coral); color: #FFFFFF; }
+.btn-green { background: var(--green); color: #FFFFFF; }
+.btn-ghost { background: #FFFFFF; color: var(--ink); border: 2rpx solid var(--line); }
+.btn-danger { background: var(--red); color: #FFFFFF; }
+.btn-amber { background: var(--amber); color: #FFFFFF; }
+
+.tag {
+  display: inline-block;
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+  background: #F1ECE5;
+  color: #57504A;
+  margin: 0 12rpx 12rpx 0;
+}
+.tag.on {
+  background: var(--ink);
+  color: #FFFFFF;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+.badge.green { background: var(--green); }
+.badge.amber { background: var(--amber); }
+.badge.red { background: var(--red); }
+
+.chip {
+  display: inline-block;
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+  background: #FFF4EE;
+  color: #A24B2E;
+  margin: 0 12rpx 12rpx 0;
+}
+.chip.on {
+  background: #1C1917;
+  color: #FFFFFF;
+}
+
+.divider { height: 2rpx; background: var(--line); margin: 24rpx 0; }
+
+.fade-mask {
+  position: fixed;
+  left: 0; top: 0; right: 0; bottom: 0;
+  background: rgba(28, 25, 23, 0.4);
+  z-index: 90;
+}
+
+.sheet {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  background: #FFFFFF;
+  border-radius: 32rpx 32rpx 0 0;
+  padding: 32rpx 32rpx calc(32rpx + env(safe-area-inset-bottom));
+  z-index: 99;
+  max-height: 84vh;
+  overflow-y: auto;
+}
+
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 80rpx 0;
+  font-size: 26rpx;
+}

@@ -1,0 +1,181 @@
+<view class="page">
+  <view class="w-stats">
+    <view class="ws-item" bindtap="setStatusFilter" data-v="active">
+      <view class="ws-num">{{counts.active}}</view>
+      <view class="ws-lbl">🔥 常穿主力</view>
+    </view>
+    <view class="ws-item" bindtap="setStatusFilter" data-v="idle">
+      <view class="ws-num amber-txt">{{counts.idle}}</view>
+      <view class="ws-lbl">🕸️ 吃灰待救</view>
+    </view>
+    <view class="ws-item" bindtap="setStatusFilter" data-v="pending_verify">
+      <view class="ws-num red-txt">{{counts.pending_verify}}</view>
+      <view class="ws-lbl">📦 待7天核验</view>
+    </view>
+  </view>
+
+  <scroll-view class="chip-row" scroll-x>
+    <view class="chip {{statusFilter===item.value?'on':''}}" wx:for="{{statusOptions}}" wx:key="value" bindtap="setStatusFilter" data-v="{{item.value}}">{{item.label}}</view>
+  </scroll-view>
+  <scroll-view class="chip-row" scroll-x>
+    <view class="chip {{categoryFilter===item.value?'on':''}}" wx:for="{{categoryOptions}}" wx:key="value" bindtap="setCategoryFilter" data-v="{{item.value}}">{{item.label}}</view>
+  </scroll-view>
+
+  <view class="empty" wx:if="{{!viewItems.length}}">这里空空如也，点右下角 ＋ 录一件衣服吧</view>
+
+  <view class="grid">
+    <view class="wcard" wx:for="{{viewItems}}" wx:key="id" bindtap="openDetail" data-id="{{item.id}}">
+      <image class="wimg" src="{{item._url}}" mode="aspectFill" />
+      <view class="wbody">
+        <view class="wname">{{item.name}}</view>
+        <view class="muted">{{item.categoryLabel}} · {{item.color || '未填色'}}</view>
+        <view class="wfoot">
+          <text class="badge {{item.status==='active'?'green':(item.status==='pending_verify'?'amber':(item.status==='idle'?'amber':'red'))}}">{{item.statusLabel}}</text>
+          <text class="wprice">{{item.priceText}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="fab" bindtap="openAdd" data-m="single">＋</view>
+
+  <!-- ============ 录衣服 ============ -->
+  <view class="fade-mask" wx:if="{{showAdd}}" bindtap="closeAdd"></view>
+  <view class="sheet" wx:if="{{showAdd}}">
+    <view class="sheet-title">＋ 录衣服</view>
+    <view class="seg">
+      <view class="seg-item {{addMode==='single'?'on':''}}" bindtap="switchAddMode" data-m="single">单件识别</view>
+      <view class="seg-item {{addMode==='multi'?'on':''}}" bindtap="switchAddMode" data-m="multi">一图多件</view>
+    </view>
+
+    <block wx:if="{{addMode==='single'}}">
+      <view class="grid">
+        <view class="cell" wx:if="{{singleDraft.image}}">
+          <image src="{{singleDraft.image}}" mode="aspectFill" class="cell-img" />
+          <view class="cell-del" bindtap="chooseSingleImage">↻</view>
+        </view>
+        <view class="cell add" wx:else bindtap="chooseSingleImage">＋</view>
+      </view>
+      <input class="ipt" placeholder="名称（如：米白圆领针织衫）" value="{{singleDraft.name}}" bindinput="onSingleName" />
+      <input class="ipt" placeholder="颜色（选填）" value="{{singleDraft.color}}" bindinput="onSingleColor" />
+      <input class="ipt" type="digit" placeholder="买入价（元，选填）" value="{{singleDraft.price}}" bindinput="onSinglePrice" />
+      <view class="chips">
+        <view class="chip {{singleDraft.category===item?'on':''}}" wx:for="{{['top','bottom','outer','dress','shoes_acc']}}" wx:key="*this" bindtap="setSingleCategory" data-c="{{item}}">{{item==='top'?'上装':item==='bottom'?'下装':item==='outer'?'外套':item==='dress'?'连衣裙':'鞋履配饰'}}</view>
+      </view>
+      <view class="chips">
+        <view class="chip {{singleDraft.status===item?'on':''}}" wx:for="{{['active','pending_verify']}}" wx:key="*this" bindtap="setSingleStatus" data-s="{{item}}">{{item==='active'?'🔥 常穿主力':'📦 待收货核验'}}</view>
+      </view>
+      <view class="chips">
+        <view class="chip {{item.on?'on':''}}" wx:for="{{singleDraft.seasons}}" wx:key="text" bindtap="toggleSeason" data-i="{{index}}">{{item.text}}季</view>
+      </view>
+      <input class="ipt" placeholder="标签，逗号分隔（选填）" value="{{singleDraft.tags}}" bindinput="onSingleTags" />
+      <input class="ipt" placeholder="洗护注意（选填）" value="{{singleDraft.care}}" bindinput="onSingleCare" />
+      <button class="btn btn-primary" bindtap="submitSingle">确认入库</button>
+    </block>
+
+    <block wx:if="{{addMode==='multi'}}">
+      <block wx:if="{{!multiDraft.result}}">
+        <button class="btn btn-amber slim-btn" bindtap="fillMultiSample">🧩 一键装填 3 件换季衣物平铺实拍样图</button>
+        <view class="grid">
+          <view class="cell" wx:if="{{multiDraft.image}}">
+            <image src="{{multiDraft.image}}" mode="aspectFill" class="cell-img" />
+            <view class="cell-del" bindtap="chooseMultiImage">↻</view>
+          </view>
+          <view class="cell add" wx:else bindtap="chooseMultiImage">＋</view>
+        </view>
+        <input class="ipt" placeholder="说明（选填，如：一张平铺合照）" value="{{multiDraft.note}}" bindinput="onMultiNote" />
+        <button class="btn btn-primary" bindtap="analyzeMulti">🔍 自动拆分多件</button>
+      </block>
+      <block wx:else>
+        <view class="muted" wx:if="{{multiDraft.result.warnings.length}}">⚠️ {{multiDraft.result.warnings[0]}}</view>
+        <view class="mcrop" wx:for="{{multiDraft.items}}" wx:key="draft_id" wx:for-index="mi">
+          <view class="mcrop-head" bindtap="toggleMultiItem" data-i="{{mi}}">
+            <text class="check {{item.selected?'on':''}}">{{item.selected?'✓':''}}</text>
+            <image class="mcrop-img" src="{{item._url}}" mode="aspectFill" />
+            <view class="mcrop-main">
+              <input class="ipt mini" value="{{item.name}}" bindinput="onMultiItemName" data-i="{{mi}}" />
+              <view class="muted">{{item.category}} · {{item.color || '未填色'}}</view>
+            </view>
+          </view>
+          <view class="chips">
+            <view class="chip {{item.status==='active'?'on':''}}" bindtap="setMultiItemStatus" data-i="{{mi}}" data-s="active">🔥 主力</view>
+            <view class="chip {{item.status==='idle'?'on':''}}" bindtap="setMultiItemStatus" data-i="{{mi}}" data-s="idle">🕸️ 吃灰闲置</view>
+            <view class="chip {{item.status==='pending_verify'?'on':''}}" bindtap="setMultiItemStatus" data-i="{{mi}}" data-s="pending_verify">📦 待核验</view>
+          </view>
+        </view>
+        <button class="btn btn-green" bindtap="confirmMulti">勾选确认入库</button>
+      </block>
+    </block>
+  </view>
+
+  <!-- ============ 单品详情 ============ -->
+  <view class="fade-mask" wx:if="{{detail}}" bindtap="closeDetail"></view>
+  <view class="sheet" wx:if="{{detail}}">
+    <view class="detail-head">
+      <image class="detail-img" src="{{detail._url}}" mode="aspectFill" bindtap="previewDetailImage" />
+      <view class="detail-main">
+        <view class="detail-name">{{detail.name}}</view>
+        <view class="muted">{{detail.categoryLabel}} · {{detail.color || '未填色'}}</view>
+        <view class="muted">{{detail.priceText}}</view>
+      </view>
+    </view>
+    <view class="divider"></view>
+    <view class="badge {{detail.status==='active'?'green':(detail.status==='pending_verify'?'amber':(detail.status==='idle'?'amber':'red'))}}">{{detail.statusLabel}}</view>
+    <view class="muted" wx:if="{{detail.tagsText}}">标签：{{detail.tagsText}}</view>
+    <view class="muted" wx:if="{{detail.care_note}}">洗护：{{detail.care_note}}</view>
+    <view class="deadline" wx:if="{{detail.status==='pending_verify'}}">
+      <block wx:if="{{detail.return_deadline}}">退货截止：{{detail.return_deadline}} · 剩 {{detail.daysLeft}} 天</block>
+      <block wx:else>未设置退货截止</block>
+    </view>
+    <view class="actions">
+      <button class="btn btn-green" wx:if="{{detail.status==='pending_verify'}}" bindtap="startVerify">📸 到货试穿 · 7天无理由终审</button>
+      <button class="btn btn-green" wx:if="{{detail.status==='idle'}}" bindtap="startRescue">✨ 帮我盘活这件衣服</button>
+      <button class="btn btn-ghost" wx:if="{{detail.status==='idle'}}" bindtap="changeStatus" data-s="active">直接标记为常穿主力</button>
+      <button class="btn btn-ghost" wx:if="{{detail.status==='active'}}" bindtap="changeStatus" data-s="idle">标记为吃灰闲置</button>
+      <button class="btn btn-coral" wx:if="{{detail.status==='returned'}}" bindtap="undoReturn">↩️ 撤销退货（恢复为主力）</button>
+      <button class="btn btn-ghost" wx:if="{{detail.status==='archived'}}" bindtap="changeStatus" data-s="active">恢复为常穿主力</button>
+    </view>
+  </view>
+
+  <!-- ============ 到货终审 ============ -->
+  <view class="fade-mask" wx:if="{{verify.active}}" bindtap="closeVerify"></view>
+  <view class="sheet" wx:if="{{verify.active}}">
+    <block wx:if="{{!verify.session}}">
+      <view class="sheet-title">📸 到货试穿 · 7天无理由终审</view>
+      <view class="muted">上传 1~2 张试穿照，毒舌买手帮你判断留下还是退货止损</view>
+      <view class="grid">
+        <view class="cell" wx:for="{{verify.images}}" wx:key="*this">
+          <image src="{{item}}" mode="aspectFill" class="cell-img" />
+        </view>
+        <view class="cell add" wx:if="{{verify.images.length < 2}}" bindtap="chooseTryonImage">＋</view>
+      </view>
+      <input class="ipt" placeholder="补充说明（选填）" value="{{verify.note}}" bindinput="onVerifyNote" />
+      <view class="chips">
+        <view class="chip {{verify.persona==='spicy'?'on':''}}" bindtap="setVerifyPersona" data-p="spicy">🌶️ 毒舌</view>
+        <view class="chip {{verify.persona==='gentle'?'on':''}}" bindtap="setVerifyPersona" data-p="gentle">🌿 温和</view>
+      </view>
+      <button class="btn btn-primary" bindtap="submitVerify">开始终审</button>
+    </block>
+    <block wx:else>
+      <view class="sheet-title">终审结论</view>
+      <verdict-card card="{{verify.session.verdict_card}}" />
+      <view class="decision-bar">
+        <button class="btn btn-green" bindtap="verifyKeep">✅ 留下</button>
+        <button class="btn btn-danger" bindtap="verifyReturn">↩️ 退货止损</button>
+      </view>
+    </block>
+  </view>
+
+  <!-- ============ 退货弹窗 ============ -->
+  <view class="fade-mask" wx:if="{{verifyReturn.show}}" bindtap="verifyReturnClose"></view>
+  <view class="sheet" wx:if="{{verifyReturn.show}}">
+    <view class="sheet-title">↩️ 退货止损</view>
+    <view class="lbl">预计止损金额（元，选填）</view>
+    <input class="ipt" type="digit" value="{{verifyReturn.amount}}" bindinput="onReturnAmount" />
+    <block wx:if="{{verifyReturn.pitfalls.length}}">
+      <view class="lbl">勾选要沉淀的避雷规则</view>
+      <view class="tag {{item.on?'on':''}}" wx:for="{{verifyReturn.pitfalls}}" wx:key="text" bindtap="toggleReturnPitfall" data-i="{{index}}">{{item.text}}</view>
+    </block>
+    <button class="btn btn-danger" bindtap="submitVerifyReturn">确认退货</button>
+  </view>
+</view>

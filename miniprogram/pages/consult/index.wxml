@@ -1,0 +1,283 @@
+<view class="page">
+  <view class="topbar">
+    <view class="pills">
+      <view class="pill {{persona==='spicy'?'on':''}}" bindtap="switchPersona" data-p="spicy">🌶️ 毒舌买手</view>
+      <view class="pill {{persona==='gentle'?'on':''}}" bindtap="switchPersona" data-p="gentle">🌿 温和搭配</view>
+    </view>
+    <view class="history-btn" bindtap="openHistory">📜 历史({{history.length}})</view>
+  </view>
+  <view class="demo" wx:if="{{demoMode}}">👩‍💻 真实买家模拟：林小满（163cm/53kg · 梨形溜肩 · 懒打理通勤族）</view>
+
+  <view class="seg">
+    <view class="seg-item {{(!session || session.mode==='single') && mode==='single'?'on':''}}" bindtap="switchMode" data-m="single">单件鉴款</view>
+    <view class="seg-item {{(!session || session.mode==='pk') && mode==='pk'?'on':''}}" bindtap="switchMode" data-m="pk">多款 PK</view>
+    <view class="seg-item {{(!session || session.mode==='rescue') && mode==='rescue'?'on':''}}" bindtap="switchMode" data-m="rescue">旧衣盘活</view>
+  </view>
+
+  <view class="restore-bar" wx:if="{{!session && lastSession}}" bindtap="restoreLastSession">
+    <text class="restore-text">📄 刚查看：{{lastSession.title}}</text>
+    <text class="restore-link">继续查看 →</text>
+  </view>
+
+  <!-- ===================== 草稿表单 ===================== -->
+  <block wx:if="{{!session}}">
+    <view class="card form" wx:if="{{mode==='single'}}">
+      <view class="form-head">
+        <view class="form-title">上传商品实拍 / 截图（1~4 张）</view>
+      </view>
+      <view class="sample-bar" wx:if="{{demoSamples && demoSamples.single_samples}}">
+        <text class="sample-tip">免找图试玩：</text>
+        <view class="sample-chip" wx:for="{{demoSamples.single_samples}}" wx:key="key" bindtap="fillSingleSample" data-i="{{index}}">{{item.label}}</view>
+      </view>
+      <view class="grid">
+        <view class="cell" wx:for="{{single.images}}" wx:key="*this">
+          <image src="{{item}}" mode="aspectFill" class="cell-img" />
+          <view class="cell-del" bindtap="removeSingleImage" data-i="{{index}}">✕</view>
+        </view>
+        <view class="cell add" wx:if="{{single.images.length < 4}}" bindtap="chooseSingleImage">＋</view>
+      </view>
+      <input class="ipt" placeholder="补充说明（如：折后199，通勤穿）" value="{{single.note}}" bindinput="onSingleNote" />
+      <input class="ipt" type="digit" placeholder="价格（元，选填）" value="{{single.price}}" bindinput="onSinglePrice" />
+      <view class="tags">
+        <view class="tag {{item.on?'on':''}}" wx:for="{{single.tags}}" wx:key="text" bindtap="toggleSingleTag" data-i="{{index}}">{{item.text}}</view>
+      </view>
+      <button class="btn btn-primary" bindtap="startAnalyze">🔍 开始买手鉴款</button>
+    </view>
+
+    <view class="card form" wx:if="{{mode==='pk'}}">
+      <view class="form-title">A / B / C 分款对比（至少 2 款，每款 1~3 图）</view>
+      <view class="pk-quick-row">
+        <button class="btn btn-ghost slim grow" bindtap="autoSplit">📸 相册一键分槽</button>
+        <button class="btn btn-amber slim grow" wx:if="{{demoSamples && demoSamples.pk_sample}}" bindtap="fillPkSample">✨ 装填3款实拍样衣</button>
+      </view>
+      <view class="slot" wx:for="{{pk.slots}}" wx:key="id" wx:for-item="slot" wx:for-index="si">
+        <view class="slot-head"><text class="slot-id">款 {{slot.id}}</text><text class="muted">{{slot.images.length}}/3 图</text></view>
+        <view class="grid">
+          <view class="cell" wx:for="{{slot.images}}" wx:key="*this" wx:for-item="img" wx:for-index="ji">
+            <image src="{{img}}" mode="aspectFill" class="cell-img" />
+            <view class="cell-del" bindtap="removeSlotImage" data-i="{{si}}" data-j="{{ji}}">✕</view>
+          </view>
+          <view class="cell add" wx:if="{{slot.images.length < 3}}" bindtap="chooseSlotImage" data-i="{{si}}">＋</view>
+        </view>
+        <view class="slot-row">
+          <input class="ipt grow" placeholder="款式备注" value="{{slot.note}}" bindinput="onSlotNote" data-i="{{si}}" />
+          <input class="ipt grow" type="digit" placeholder="价格（元）" value="{{slot.price}}" bindinput="onSlotPrice" data-i="{{si}}" />
+        </view>
+      </view>
+      <input class="ipt" placeholder="整体需求说明（选填）" value="{{pk.note}}" bindinput="onPkNote" />
+      <view class="tags">
+        <view class="tag {{item.on?'on':''}}" wx:for="{{pk.tags}}" wx:key="text" bindtap="togglePkTag" data-i="{{index}}">{{item.text}}</view>
+      </view>
+      <button class="btn btn-primary" bindtap="startAnalyze">⚖️ 开始多款 PK</button>
+    </view>
+
+    <view class="card form" wx:if="{{mode==='rescue'}}">
+      <view class="form-title">盘活衣橱吃灰旧衣（零成本优先配主力款）</view>
+      <block wx:if="{{idleItems.length}}">
+        <view class="lbl">点选衣橱里的「🕸️ 吃灰闲置」实拍单品：</view>
+        <scroll-view class="idle-strip" scroll-x>
+          <view class="idle-card {{rescue.itemId===item.id?'on':''}}" wx:for="{{idleItems}}" wx:key="id" bindtap="pickIdleItem" data-id="{{item.id}}">
+            <image src="{{item._url}}" mode="aspectFill" class="idle-img" />
+            <view class="idle-name">{{item.name}}</view>
+            <view class="muted mini-txt">{{item.priceText}}</view>
+          </view>
+        </scroll-view>
+      </block>
+
+      <view class="rescue-item" wx:if="{{rescue.itemId}}">
+        <image wx:if="{{rescue.itemUrl}}" src="{{rescue.itemUrl}}" mode="aspectFill" class="rescue-thumb" />
+        <view class="rescue-info">
+          <view class="rescue-item-name">已选：{{rescue.itemName}}</view>
+          <view class="link" bindtap="clearRescueItem">取消选择，改为直接传图</view>
+        </view>
+      </view>
+      <view wx:else>
+        <view class="lbl">或直接上传 1 张闲置衣服照片：</view>
+        <view class="grid">
+          <view class="cell" wx:for="{{rescue.images}}" wx:key="*this">
+            <image src="{{item}}" mode="aspectFill" class="cell-img" />
+            <view class="cell-del" bindtap="clearRescueItem">✕</view>
+          </view>
+          <view class="cell add" wx:if="{{!rescue.images.length}}" bindtap="chooseRescueImage">＋</view>
+        </view>
+      </view>
+      <input class="ipt" placeholder="补充说明（如：想周五轻通勤或周末逛展穿）" value="{{rescue.note}}" bindinput="onRescueNote" />
+      <view class="tags">
+        <view class="tag {{item.on?'on':''}}" wx:for="{{rescue.tags}}" wx:key="text" bindtap="toggleRescueTag" data-i="{{index}}">{{item.text}}</view>
+      </view>
+      <button class="btn btn-primary" bindtap="startAnalyze">✨ 帮我生成盘活方案</button>
+    </view>
+
+    <!-- ===================== 首屏真实买家实战案例精选 ===================== -->
+    <block wx:if="{{history.length}}">
+      <view class="section-title">🔥 真实买家实战案例（点开查看诊断与追问）</view>
+      <view class="case-card" wx:for="{{history}}" wx:key="id" bindtap="openHistoryItem" data-id="{{item.id}}">
+        <image wx:if="{{item.coverUrl}}" src="{{item.coverUrl}}" mode="aspectFill" class="case-img" />
+        <view class="case-body">
+          <view class="case-top">
+            <text class="case-mode">{{item.modeLabel}}</text>
+            <text class="badge {{item.verdictTone}}">{{item.verdictLabel}}</text>
+          </view>
+          <view class="case-title">{{item.title}}</view>
+          <view class="case-desc" wx:if="{{item.oneLiner}}">{{item.oneLiner}}</view>
+          <view class="case-foot">
+            <text class="muted">{{item.created_at}}</text>
+            <text class="case-status {{item.isPending?'pending':''}}">{{item.statusLabel}} →</text>
+          </view>
+        </view>
+      </view>
+    </block>
+  </block>
+
+  <!-- ===================== 会话结果 ===================== -->
+  <block wx:if="{{session}}">
+    <view class="back" bindtap="backToDraft">← 返回工作台（顶部三个模式标签也可直接切换）</view>
+    <view class="session-title">
+      <text class="session-title-text">{{session.title}}</text>
+      <text class="badge {{session.decision_status==='pending' ? 'amber' : 'green'}}">{{sessionStatusLabel}}</text>
+    </view>
+
+    <!-- 被鉴商品实拍预览带（支持点击全屏查看面料细节） -->
+    <view class="cand-strip" wx:if="{{sessionCandidates.length}}">
+      <view class="cand-box" wx:for="{{sessionCandidates}}" wx:key="candidate_id" bindtap="previewSessionImage" data-url="{{item.coverUrl}}">
+        <image src="{{item.coverUrl}}" mode="aspectFill" class="cand-img" />
+        <view class="cand-tag">款 {{item.candidate_id}}</view>
+        <view class="cand-meta" wx:if="{{item.note || item.priceText}}">
+          <view class="cand-note">{{item.note}}</view>
+          <view class="cand-price" wx:if="{{item.priceText}}">{{item.priceText}}</view>
+        </view>
+      </view>
+    </view>
+
+    <verdict-card card="{{session.verdict_card}}" updated="{{updated}}" />
+
+    <view class="section-title">💬 买手多轮追问</view>
+    <view class="thread">
+      <view class="msg {{item.role}}" wx:for="{{messages}}" wx:key="id">
+        <view class="bubble {{item.role}}">
+          <text>{{item.content}}</text>
+          <view class="msg-imgs" wx:if="{{item._urls.length}}">
+            <image wx:for="{{item._urls}}" wx:for-item="u" wx:key="*this" src="{{u}}" mode="aspectFill" class="msg-img" />
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="decision-bar" wx:if="{{session.decision_status==='pending'}}">
+      <block wx:if="{{session.mode==='single'}}">
+        <button class="btn btn-coral" bindtap="decide" data-a="bacao">✂️ 成功拔草</button>
+        <button class="btn btn-green" bindtap="decide" data-a="buy">🛒 入手入库</button>
+      </block>
+      <block wx:elif="{{session.mode==='pk'}}">
+        <button class="btn btn-coral" bindtap="decide" data-a="bacao">✂️ 全员拔草</button>
+        <button class="btn btn-green" bindtap="decide" data-a="buy">🛒 选择入手</button>
+      </block>
+      <block wx:elif="{{session.mode==='rescue'}}">
+        <block wx:if="{{session.target_item_id}}">
+          <button class="btn btn-green" bindtap="decide" data-a="confirm_rescue">✨ 确认盘活转主力</button>
+          <button class="btn btn-danger" bindtap="decide" data-a="declutter_item">🗑️ 确认断舍离</button>
+        </block>
+        <view wx:else class="muted center">该鉴定未关联衣橱单品，点选衣橱吃灰单品发起即可一键更新状态。</view>
+      </block>
+      <block wx:elif="{{session.mode==='verify_arrival'}}">
+        <button class="btn btn-green" bindtap="decide" data-a="keep_arrival">✅ 留下转主力</button>
+        <button class="btn btn-danger" bindtap="decide" data-a="return_arrival">↩️ 退货止损</button>
+      </block>
+    </view>
+
+    <view class="follow">
+      <view class="follow-imgs">
+        <image wx:for="{{followupImages}}" wx:key="*this" src="{{item}}" mode="aspectFill" class="msg-img" />
+      </view>
+      <view class="follow-row">
+        <view class="follow-add" bindtap="chooseFollowupImage">📎</view>
+        <input class="follow-input" placeholder="补充尺码表 / 折后价（如：折后99元）…" value="{{followupText}}" bindinput="onFollowupText" confirm-type="send" bindconfirm="sendFollowup" />
+        <view class="follow-send" bindtap="sendFollowup">发送</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- ===================== 历史弹层 ===================== -->
+  <view class="fade-mask" wx:if="{{showHistory}}" bindtap="closeHistory"></view>
+  <view class="sheet" wx:if="{{showHistory}}">
+    <view class="sheet-title">📜 参谋历史记录</view>
+    <view class="empty" wx:if="{{!history.length}}">暂无历史记录</view>
+    <view class="hist-item" wx:for="{{history}}" wx:key="id" bindtap="openHistoryItem" data-id="{{item.id}}">
+      <image wx:if="{{item.coverUrl}}" src="{{item.coverUrl}}" mode="aspectFill" class="hist-thumb" />
+      <view class="hist-main">
+        <view class="hist-title">{{item.title}}</view>
+        <view class="muted">{{item.modeLabel}} · {{item.created_at}}</view>
+      </view>
+      <text class="badge {{item.isPending?'amber':'green'}}">{{item.statusLabel}}</text>
+    </view>
+  </view>
+
+  <!-- ===================== 决策弹窗 ===================== -->
+  <view class="fade-mask" wx:if="{{popup}}" bindtap="closePopup"></view>
+
+  <view class="sheet" wx:if="{{popup && popup.type==='bacao'}}">
+    <view class="sheet-title">✂️ 成功拔草，记一笔省钱</view>
+    <block wx:if="{{bacaoCands.length > 1}}">
+      <view class="lbl">原本最可能买哪一款？（避免虚高记账）</view>
+      <view class="chips">
+        <view class="chip {{bacaoRef===item?'on':''}}" wx:for="{{bacaoCands}}" wx:key="*this" bindtap="setBacaoRef" data-c="{{item}}">款 {{item}}</view>
+      </view>
+    </block>
+    <view class="lbl">预计支出金额（元，选填）</view>
+    <input class="ipt" type="digit" value="{{bacaoAmount}}" bindinput="onBacaoAmount" />
+    <view class="lbl">商品名称</view>
+    <input class="ipt" value="{{bacaoTitle}}" bindinput="onBacaoTitle" />
+    <block wx:if="{{bacaoPitfallOptions.length}}">
+      <view class="lbl">勾选要沉淀的避雷规则</view>
+      <view class="tag {{item.on?'on':''}}" wx:for="{{bacaoPitfallOptions}}" wx:key="text" bindtap="toggleBacaoPitfall" data-i="{{index}}">{{item.text}}</view>
+    </block>
+    <button class="btn btn-coral" bindtap="submitBacao">确认拔草，省下这笔钱</button>
+  </view>
+
+  <view class="sheet" wx:if="{{popup && popup.type==='buy'}}">
+    <view class="sheet-title">🛒 入手入库</view>
+    <view class="buy-item" wx:for="{{buyChoices}}" wx:key="candidate_id" wx:for-index="bi">
+      <view class="buy-head" bindtap="toggleBuyChoice" data-i="{{bi}}">
+        <text class="check {{item.selected?'on':''}}">{{item.selected?'✓':''}}</text>
+        <text class="buy-cid">款 {{item.candidate_id}}</text>
+      </view>
+      <view class="chips">
+        <view class="chip {{item.status==='active'?'on':''}}" bindtap="setBuyStatus" data-i="{{bi}}" data-s="active">🔥 常穿主力</view>
+        <view class="chip {{item.status==='pending_verify'?'on':''}}" bindtap="setBuyStatus" data-i="{{bi}}" data-s="pending_verify">📦 待收货核验</view>
+      </view>
+      <view class="slot-row">
+        <input class="ipt grow" type="digit" placeholder="实付价（元）" value="{{item.price}}" bindinput="onBuyPrice" data-i="{{bi}}" />
+        <input class="ipt grow" wx:if="{{item.status==='pending_verify'}}" placeholder="退货截止 YYYY-MM-DD" value="{{item.deadline}}" bindinput="onBuyDeadline" data-i="{{bi}}" />
+      </view>
+    </view>
+    <button class="btn btn-green" bindtap="submitBuy">确认入库</button>
+  </view>
+
+  <view class="sheet" wx:if="{{popup && popup.type==='return_arrival'}}">
+    <view class="sheet-title">↩️ 退货止损</view>
+    <view class="lbl">预计止损金额（元，选填）</view>
+    <input class="ipt" type="digit" value="{{returnAmount}}" bindinput="onReturnAmount" />
+    <block wx:if="{{returnPitfallOptions.length}}">
+      <view class="lbl">勾选要沉淀的避雷规则</view>
+      <view class="tag {{item.on?'on':''}}" wx:for="{{returnPitfallOptions}}" wx:key="text" bindtap="toggleReturnPitfall" data-i="{{index}}">{{item.text}}</view>
+    </block>
+    <button class="btn btn-danger" bindtap="submitReturn">确认退货</button>
+  </view>
+
+  <view class="sheet" wx:if="{{popup && popup.type==='confirm'}}">
+    <view class="sheet-title">确认操作</view>
+    <view class="confirm-text">{{confirmText}}</view>
+    <view class="confirm-row">
+      <button class="btn btn-ghost grow" bindtap="closePopup">取消</button>
+      <button class="btn btn-primary grow" bindtap="submitConfirm">确认</button>
+    </view>
+  </view>
+
+  <!-- ===================== 分阶段加载 ===================== -->
+  <view class="loading-mask" wx:if="{{loading.active}}">
+    <view class="loading-box">
+      <view class="spinner"></view>
+      <view class="loading-stage">{{loading.stage}}</view>
+    </view>
+  </view>
+</view>

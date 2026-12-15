@@ -1,0 +1,25 @@
+# Python & Virtual Env
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+
+# Pytest & Temporary Runtime
+.pytest_cache/
+backend/.pytest_runtime/
+
+# Secrets & Environment
+.env
+backend/.env
+
+# Runtime SQLite Databases & Dynamic Uploads (seed images are tracked in backend/app/seed_assets/)
+*.db
+*.db-wal
+*.db-shm
+backend/uploads/
+
+# OS / Editor
+.DS_Store
+Thumbs.db

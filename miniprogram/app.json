@@ -1,0 +1,42 @@
+{
+  "pages": [
+    "pages/consult/index",
+    "pages/wardrobe/index",
+    "pages/profile/index"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#FAF8F5",
+    "navigationBarTitleText": "买前拔草买手",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#FAF8F5",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#A8A29E",
+    "selectedColor": "#1C1917",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/consult/index",
+        "text": "鉴款",
+        "iconPath": "assets/tabs/consult.png",
+        "selectedIconPath": "assets/tabs/consult-active.png"
+      },
+      {
+        "pagePath": "pages/wardrobe/index",
+        "text": "衣橱",
+        "iconPath": "assets/tabs/wardrobe.png",
+        "selectedIconPath": "assets/tabs/wardrobe-active.png"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的",
+        "iconPath": "assets/tabs/profile.png",
+        "selectedIconPath": "assets/tabs/profile-active.png"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "style": "v2"
+}

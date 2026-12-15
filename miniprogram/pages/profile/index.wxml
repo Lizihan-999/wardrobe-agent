@@ -1,0 +1,134 @@
+<view class="page">
+  <view class="demo" wx:if="{{demoMode}}">🧪 演示模式已启用</view>
+
+  <!-- 省钱账本 -->
+  <view class="card savings">
+    <view class="savings-total">
+      <view class="muted">累计省钱 / 止损</view>
+      <view class="total-num">{{savings.totalText}}</view>
+    </view>
+    <view class="dual">
+      <view class="dual-item">
+        <view class="dual-label">🛍️ 买前拔草避免支出</view>
+        <view class="dual-num">{{savings.bacaoText}}</view>
+        <view class="muted">{{savings.bacao_count}} 笔</view>
+      </view>
+      <view class="dual-item">
+        <view class="dual-label">↩️ 到货退货预计止损</view>
+        <view class="dual-num">{{savings.returnText}}</view>
+        <view class="muted">{{savings.return_count}} 笔</view>
+      </view>
+    </view>
+    <view class="savings-actions">
+      <view class="link" bindtap="toggleSavingsDetail">{{showSavingsDetail?'收起明细':'展开明细'}}</view>
+      <view class="link" bindtap="openManualSaving">＋ 手动记一笔</view>
+    </view>
+    <view wx:if="{{showSavingsDetail}}">
+      <view class="sav-row" wx:for="{{savingsRows}}" wx:key="id">
+        <view class="sav-main">
+          <view>{{item.item_title}} <text class="sav-type">{{item.typeLabel}}</text></view>
+          <view class="muted">{{item.created_at}}{{item.voided?' · 已作废':''}}</view>
+        </view>
+        <view class="sav-amt">{{item.amountText}}</view>
+        <view class="link del" wx:if="{{!item.voided}}" bindtap="voidSaving" data-id="{{item.id}}">作废</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 身材档案 -->
+  <view class="section-title">🧍 身材痛点与日常习惯</view>
+  <view class="card">
+    <view class="ipt-row">
+      <input class="ipt grow" type="digit" placeholder="身高 cm" value="{{height}}" bindinput="onHeight" />
+      <input class="ipt grow" type="digit" placeholder="体重 kg" value="{{weight}}" bindinput="onWeight" />
+    </view>
+    <input class="ipt" placeholder="肤色（选填，如：冷白皮）" value="{{skinTone}}" bindinput="onSkinTone" />
+    <view class="lbl">默认人格</view>
+    <view class="chips">
+      <view class="chip {{defaultPersona==='spicy'?'on':''}}" bindtap="setPersona" data-p="spicy">🌶️ 毒舌买手</view>
+      <view class="chip {{defaultPersona==='gentle'?'on':''}}" bindtap="setPersona" data-p="gentle">🌿 温和搭配</view>
+    </view>
+    <view class="lbl">身材痛点（多选）</view>
+    <view class="tags">
+      <view class="tag {{item.on?'on':''}}" wx:for="{{bodyTraitOptions}}" wx:key="text" bindtap="toggleBodyTrait" data-i="{{index}}">{{item.text}}</view>
+    </view>
+    <view class="lbl">日常习惯（多选）</view>
+    <view class="tags">
+      <view class="tag {{item.on?'on':''}}" wx:for="{{lifestyleOptions}}" wx:key="text" bindtap="toggleLifestyle" data-i="{{index}}">{{item.text}}</view>
+    </view>
+    <button class="btn btn-primary" bindtap="saveProfile">保存档案</button>
+  </view>
+
+  <!-- 黄金标杆尺码 -->
+  <view class="section-title">📏 黄金标杆尺码</view>
+  <view class="card">
+    <view class="bench-head">
+      <text class="bench-title">上衣标杆（cm）</text>
+      <text class="link" bindtap="chooseSizeChart" data-t="top">📸 传尺码表截图提取</text>
+    </view>
+    <view class="bench-grid">
+      <view class="bench-field"><text class="lbl">肩宽</text><input class="ipt" type="digit" value="{{topBenchmark.shoulder}}" bindinput="onTopBench" data-k="shoulder" /></view>
+      <view class="bench-field"><text class="lbl">胸围</text><input class="ipt" type="digit" value="{{topBenchmark.bust}}" bindinput="onTopBench" data-k="bust" /></view>
+      <view class="bench-field"><text class="lbl">衣长</text><input class="ipt" type="digit" value="{{topBenchmark.length}}" bindinput="onTopBench" data-k="length" /></view>
+      <view class="bench-field"><text class="lbl">袖长</text><input class="ipt" type="digit" value="{{topBenchmark.sleeve}}" bindinput="onTopBench" data-k="sleeve" /></view>
+    </view>
+    <input class="ipt" placeholder="上衣标杆备注" value="{{topBenchmark.note}}" bindinput="onTopBench" data-k="note" />
+
+    <view class="bench-head">
+      <text class="bench-title">下装标杆（cm）</text>
+      <text class="link" bindtap="chooseSizeChart" data-t="bottom">📸 传尺码表截图提取</text>
+    </view>
+    <view class="bench-grid">
+      <view class="bench-field"><text class="lbl">腰围</text><input class="ipt" type="digit" value="{{bottomBenchmark.waist}}" bindinput="onBottomBench" data-k="waist" /></view>
+      <view class="bench-field"><text class="lbl">臀围</text><input class="ipt" type="digit" value="{{bottomBenchmark.hip}}" bindinput="onBottomBench" data-k="hip" /></view>
+      <view class="bench-field"><text class="lbl">裤长</text><input class="ipt" type="digit" value="{{bottomBenchmark.length}}" bindinput="onBottomBench" data-k="length" /></view>
+    </view>
+    <input class="ipt" placeholder="下装标杆备注" value="{{bottomBenchmark.note}}" bindinput="onBottomBench" data-k="note" />
+    <button class="btn btn-primary" bindtap="saveProfile">保存尺码标杆</button>
+  </view>
+
+  <!-- 避雷本 -->
+  <view class="section-title">⚡ 我的专属避雷本</view>
+  <view class="card">
+    <view class="rule-add">
+      <input class="ipt grow" placeholder="新增一条避雷规则" value="{{newRuleText}}" bindinput="onNewRule" />
+      <view class="rule-add-btn" bindtap="addRule">添加</view>
+    </view>
+    <view class="empty" wx:if="{{!rules.length}}">还没有避雷规则</view>
+    <view class="rule" wx:for="{{rules}}" wx:key="id">
+      <switch checked="{{item.is_active}}" bindchange="toggleRule" data-id="{{item.id}}" />
+      <view class="rule-text {{item.is_active?'':'off'}}">{{item.rule_text}}</view>
+      <view class="link del" bindtap="deleteRule" data-id="{{item.id}}">删除</view>
+    </view>
+  </view>
+
+  <!-- 手动记一笔 -->
+  <view class="fade-mask" wx:if="{{manualSaving.show}}" bindtap="closeManualSaving"></view>
+  <view class="sheet" wx:if="{{manualSaving.show}}">
+    <view class="sheet-title">＋ 手动记一笔</view>
+    <input class="ipt" placeholder="商品名称" value="{{manualSaving.item_title}}" bindinput="onManualTitle" />
+    <input class="ipt" type="digit" placeholder="金额（元）" value="{{manualSaving.amount}}" bindinput="onManualAmount" />
+    <input class="ipt" placeholder="备注（选填）" value="{{manualSaving.reason}}" bindinput="onManualReason" />
+    <view class="chips">
+      <view class="chip {{manualSaving.record_type==='bacao'?'on':''}}" bindtap="setManualType" data-t="bacao">🛍️ 买前拔草</view>
+      <view class="chip {{manualSaving.record_type==='return'?'on':''}}" bindtap="setManualType" data-t="return">↩️ 退货止损</view>
+    </view>
+    <button class="btn btn-primary" bindtap="submitManualSaving">保存</button>
+  </view>
+
+  <!-- 尺码提取预览 -->
+  <view class="fade-mask" wx:if="{{sizeChartPreview}}" bindtap="closeSizeChart"></view>
+  <view class="sheet" wx:if="{{sizeChartPreview}}">
+    <view class="sheet-title">📏 尺码提取预览</view>
+    <view class="muted">目标：{{sizeChartPreview.target_type==='top'?'上衣':'下装'}} · 匹配码：{{sizeChartPreview.matched_size}}（{{sizeChartPreview.unit}}）</view>
+    <view class="sv-row" wx:for="{{sizeChartPreview.valueRows}}" wx:key="key">
+      <text class="sv-label">{{item.label}}</text>
+      <text class="sv-val {{item.val==='未识别'?'none':''}}">{{item.val}}</text>
+    </view>
+    <view class="muted" wx:if="{{sizeChartPreview.warnings.length}}">⚠️ {{sizeChartPreview.warnings[0]}}</view>
+    <view class="confirm-row">
+      <button class="btn btn-ghost grow" bindtap="closeSizeChart">取消</button>
+      <button class="btn btn-primary grow" bindtap="confirmSizeChart">确认采用（空值不覆盖）</button>
+    </view>
+  </view>
+</view>
