@@ -1,0 +1,25 @@
+[Unit]
+Description=Wardrobe invite-only beta
+After=network-online.target
+
+[Service]
+Type=simple
+User=wardrobe
+Group=wardrobe
+WorkingDirectory=/opt/wardrobe/backend
+EnvironmentFile=/etc/wardrobe/beta.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+StateDirectory=wardrobe
+StateDirectoryMode=0700
+UMask=0077
+ExecStartPre=/opt/wardrobe/venv/bin/python -c "from app.config import settings as s; import sys; sys.exit(0 if s.app_env == 'beta' and str(s.beta_data_dir) == '/var/lib/wardrobe' else 1)"
+ExecStart=/opt/wardrobe/venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1 --no-access-log
+Restart=on-failure
+RestartSec=10
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

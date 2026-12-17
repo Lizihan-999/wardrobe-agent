@@ -1,0 +1,16 @@
+<view class="entry">
+  <view class="eyebrow">买前拔草  /  受邀内测</view>
+  <view class="headline">这件，真的会穿吗？</view>
+  <view class="subtitle">先发一张商品截图，看看尺码、搭配和洗护上有哪些需要留意的地方。</view>
+  <view class="card" wx:if="{{ready}}">
+    <view class="heading">你的照片和记录</view>
+    <view class="copy">微信登录用于区分个人衣橱。分析时，图片、对话、你选填的身材与尺码、衣橱摘要和避雷经验会交由 {{model}} 处理。AI 建议仅供参考。</view>
+    <view class="copy">请遮挡面部、地址和订单号。尺码提取原图处理后移除，其余照片和记录保存在内测服务中，方便回看。你可在「我的」注销并清除在线数据。加密备份按内测保留期轮换清除。</view>
+    <view class="copy">内测统计使用次数、反馈、回访和模型用量。如有疑问，请联系邀请你的内测组织者。</view>
+    <input class="invite" password maxlength="128" value="{{invite}}" placeholder="输入内测邀请码" bindinput="inputInvite" />
+    <checkbox-group bindchange="consent"><label class="agree"><checkbox value="yes" checked="{{agreed}}" color="#4F7250" />我同意上述数据用途和 AI 分析</label></checkbox-group>
+    <button class="btn btn-primary" loading="{{busy}}" disabled="{{busy || !agreed || !invite}}" bindtap="enter">微信登录，进入内测</button>
+  </view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <button class="btn btn-ghost" wx:if="{{!ready}}" loading="{{busy}}" disabled="{{busy}}" bindtap="connect">{{busy ? '连接中' : '重新连接'}}</button>
+</view>

@@ -14,6 +14,10 @@
     <view class="seg-item {{(!session || session.mode==='rescue') && mode==='rescue'?'on':''}}" bindtap="switchMode" data-m="rescue">旧衣盘活</view>
   </view>
 
+  <view class="guide" wx:if="{{!session && !history.length && !demoMode}}">
+    <view class="guide-title">先选一件你正在犹豫的衣服</view>
+    一张截图就能开始，不用先填衣橱。想问尺码，可以补一张尺码表。请遮挡面部、订单号和地址。
+  </view>
   <view class="restore-bar" wx:if="{{!session && lastSession}}" bindtap="restoreLastSession">
     <text class="restore-text">📄 刚查看：{{lastSession.title}}</text>
     <text class="restore-link">继续查看 →</text>
@@ -110,7 +114,7 @@
 
     <!-- ===================== 首屏真实买家实战案例精选 ===================== -->
     <block wx:if="{{history.length}}">
-      <view class="section-title">🔥 真实买家实战案例（点开查看诊断与追问）</view>
+      <view class="section-title">{{demoMode ? '演示与最近记录' : '最近的购物决定'}}</view>
       <view class="case-card" wx:for="{{history}}" wx:key="id" bindtap="openHistoryItem" data-id="{{item.id}}">
         <image wx:if="{{item.coverUrl}}" src="{{item.coverUrl}}" mode="aspectFill" class="case-img" />
         <view class="case-body">
@@ -141,7 +145,7 @@
     <view class="cand-strip" wx:if="{{sessionCandidates.length}}">
       <view class="cand-box" wx:for="{{sessionCandidates}}" wx:key="candidate_id" bindtap="previewSessionImage" data-url="{{item.coverUrl}}">
         <image src="{{item.coverUrl}}" mode="aspectFill" class="cand-img" />
-        <view class="cand-tag">款 {{item.candidate_id}}</view>
+        <view class="cand-tag">{{session.mode==='verify_arrival' ? item.candidate_id : '款 ' + item.candidate_id}}{{item.allUrls.length>1?' · '+item.allUrls.length+' 张':''}}</view>
         <view class="cand-meta" wx:if="{{item.note || item.priceText}}">
           <view class="cand-note">{{item.note}}</view>
           <view class="cand-price" wx:if="{{item.priceText}}">{{item.priceText}}</view>
@@ -151,7 +155,13 @@
 
     <verdict-card card="{{session.verdict_card}}" updated="{{updated}}" />
 
+    <view class="feedback">
+      <text>这次建议有帮助吗？</text>
+      <view class="chip {{session.helpful===true?'on':''}}" data-vote="yes" bindtap="feedback">有帮助</view>
+      <view class="chip {{session.helpful===false?'on':''}}" data-vote="no" bindtap="feedback">没帮助</view>
+    </view>
     <view class="section-title">💬 买手多轮追问</view>
+    <view class="muted" style="margin-bottom:12rpx;">🤖 AI 生成鉴款与买手追问回复，仅供参考</view>
     <view class="thread">
       <view class="msg {{item.role}}" wx:for="{{messages}}" wx:key="id">
         <view class="bubble {{item.role}}">
@@ -186,13 +196,16 @@
     </view>
 
     <view class="follow">
-      <view class="follow-imgs">
-        <image wx:for="{{followupImages}}" wx:key="*this" src="{{item}}" mode="aspectFill" class="msg-img" />
+      <view class="follow-imgs grid" wx:if="{{followupImages.length}}">
+        <view class="cell" wx:for="{{followupImages}}" wx:key="*this">
+          <image src="{{item}}" mode="aspectFill" class="cell-img" />
+          <view class="cell-del" catchtap="removeFollowupImage" data-i="{{index}}">✕</view>
+        </view>
       </view>
       <view class="follow-row">
         <view class="follow-add" bindtap="chooseFollowupImage">📎</view>
         <input class="follow-input" placeholder="补充尺码表 / 折后价（如：折后99元）…" value="{{followupText}}" bindinput="onFollowupText" confirm-type="send" bindconfirm="sendFollowup" />
-        <view class="follow-send" bindtap="sendFollowup">发送</view>
+        <view class="follow-send" bindtap="sendFollowup">{{sending?'分析中':'发送'}}</view>
       </view>
     </view>
   </block>
@@ -247,8 +260,9 @@
       </view>
       <view class="slot-row">
         <input class="ipt grow" type="digit" placeholder="实付价（元）" value="{{item.price}}" bindinput="onBuyPrice" data-i="{{bi}}" />
-        <input class="ipt grow" wx:if="{{item.status==='pending_verify'}}" placeholder="退货截止 YYYY-MM-DD" value="{{item.deadline}}" bindinput="onBuyDeadline" data-i="{{bi}}" />
+        <picker class="ipt grow" range="{{categoryNames}}" value="{{item.categoryIndex<0?0:item.categoryIndex}}" bindchange="onBuyCategory" data-i="{{bi}}">{{item.categoryIndex<0?'选择品类':categoryNames[item.categoryIndex]}} ▾</picker>
       </view>
+      <picker class="date-pick" mode="date" wx:if="{{item.status==='pending_verify'}}" value="{{item.deadline}}" bindchange="onBuyDeadline" data-i="{{bi}}">退货截止 · {{item.deadline || '按订单确认，可稍后填写'}} ▾</picker>
     </view>
     <button class="btn btn-green" bindtap="submitBuy">确认入库</button>
   </view>
@@ -257,6 +271,7 @@
     <view class="sheet-title">↩️ 退货止损</view>
     <view class="lbl">预计止损金额（元，选填）</view>
     <input class="ipt" type="digit" value="{{returnAmount}}" bindinput="onReturnAmount" />
+    <input class="ipt" placeholder="记住退货原因，如裤长过长（选填）" maxlength="100" bindinput="onReturnReason" value="{{returnReason}}" />
     <block wx:if="{{returnPitfallOptions.length}}">
       <view class="lbl">勾选要沉淀的避雷规则</view>
       <view class="tag {{item.on?'on':''}}" wx:for="{{returnPitfallOptions}}" wx:key="text" bindtap="toggleReturnPitfall" data-i="{{index}}">{{item.text}}</view>

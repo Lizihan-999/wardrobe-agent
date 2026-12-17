@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -39,11 +39,13 @@ class UserProfile(Base):
     top_benchmark_json: Mapped[dict] = mapped_column(JSON, default=dict)
     bottom_benchmark_json: Mapped[dict] = mapped_column(JSON, default=dict)
     default_persona: Mapped[str] = mapped_column(String(16), default="spicy")
+    sizing_updated_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=now_utc_naive, onupdate=now_utc_naive)
 
 
 class PitfallRule(Base):
     __tablename__ = "pitfall_rules"
+    __table_args__ = (UniqueConstraint("user_id", "rule_key", name="uq_user_rule_key_orm"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     user_id: Mapped[int] = mapped_column(Integer, index=True)
@@ -83,6 +85,7 @@ class WardrobeItem(Base):
 
 class ConsultSession(Base):
     __tablename__ = "consult_sessions"
+    __table_args__ = (UniqueConstraint("user_id", "request_id", name="uq_user_request_id_orm"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     user_id: Mapped[int] = mapped_column(Integer, index=True)
@@ -135,6 +138,7 @@ class SavingRecord(Base):
 
 class IdempotencyRecord(Base):
     __tablename__ = "idempotency_records"
+    __table_args__ = (UniqueConstraint("user_id", "idempotency_key", name="uq_idempotency_orm"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     user_id: Mapped[int] = mapped_column(Integer, index=True)
@@ -157,4 +161,58 @@ class MultiCropDraft(Base):
     bbox_norm_json: Mapped[list] = mapped_column(JSON, default=list)
     draft_item_json: Mapped[dict] = mapped_column(JSON, default=dict)
     consumed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now_utc_naive)
+
+
+class Member(Base):
+    __tablename__ = "members"
+    __table_args__ = {"sqlite_autoincrement": True}
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    identity_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    joined_at: Mapped[datetime] = mapped_column(DateTime, default=now_utc_naive)
+
+
+class LoginSession(Base):
+    __tablename__ = "login_sessions"
+
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("members.id"), index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+
+
+class Feedback(Base):
+    __tablename__ = "feedback"
+
+    session_id: Mapped[int] = mapped_column(ForeignKey("consult_sessions.id"), primary_key=True)
+    helpful: Mapped[bool] = mapped_column(Boolean)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=now_utc_naive, onupdate=now_utc_naive)
+
+
+class ModelCall(Base):
+    __tablename__ = "model_calls"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(Integer, index=True)
+    feature: Mapped[str] = mapped_column(String(32))
+    model: Mapped[str] = mapped_column(String(128))
+    started_at: Mapped[datetime] = mapped_column(DateTime, default=now_utc_naive, index=True)
+    state: Mapped[str] = mapped_column(String(32), default="reserved")
+    input_tokens: Mapped[int | None] = mapped_column(Integer)
+    output_tokens: Mapped[int | None] = mapped_column(Integer)
+    cost_micros: Mapped[int] = mapped_column(Integer)
+    latency_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    error_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    retry_count: Mapped[int] = mapped_column(Integer, default=0)
+    telemetry_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+
+
+class AppFeedback(Base):
+    __tablename__ = "app_feedback"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(Integer, index=True)
+    category: Mapped[str] = mapped_column(String(32), default="suggestion")
+    content: Mapped[str] = mapped_column(String(1000))
+    contact: Mapped[str] = mapped_column(String(128), default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now_utc_naive)

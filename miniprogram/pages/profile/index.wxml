@@ -102,6 +102,23 @@
     </view>
   </view>
 
+  <view class="section-title">数据导出与意见反馈</view>
+  <view class="card">
+    <button class="btn btn-ghost" bindtap="exportPersonalData">📦 导出个人数据（JSON）</button>
+    <view class="divider"></view>
+    <button class="btn btn-ghost" bindtap="openFeedbackModal">💬 意见与问题反馈</button>
+  </view>
+
+  <block wx:if="{{!demoMode}}">
+    <view class="section-title">内测与隐私</view>
+    <view class="card">
+      <view class="muted">图片和所填档案用于 AI 分析与历史回看。请遮挡个人信息。反馈与用量仅用于改进内测服务。</view>
+      <view class="divider"></view>
+      <button class="btn btn-ghost" bindtap="leave" data-action="logout">退出登录</button>
+      <view class="link del" style="padding:28rpx 0;text-align:center" bindtap="leave" data-action="delete">注销并清除个人数据</view>
+    </view>
+  </block>
+
   <!-- 手动记一笔 -->
   <view class="fade-mask" wx:if="{{manualSaving.show}}" bindtap="closeManualSaving"></view>
   <view class="sheet" wx:if="{{manualSaving.show}}">
@@ -120,6 +137,7 @@
   <view class="fade-mask" wx:if="{{sizeChartPreview}}" bindtap="closeSizeChart"></view>
   <view class="sheet" wx:if="{{sizeChartPreview}}">
     <view class="sheet-title">📏 尺码提取预览</view>
+    <view class="muted" style="margin-bottom:8rpx;">🤖 AI 生成尺码识别结果，套用前请核对原图</view>
     <view class="muted">目标：{{sizeChartPreview.target_type==='top'?'上衣':'下装'}} · 匹配码：{{sizeChartPreview.matched_size}}（{{sizeChartPreview.unit}}）</view>
     <view class="sv-row" wx:for="{{sizeChartPreview.valueRows}}" wx:key="key">
       <text class="sv-label">{{item.label}}</text>
@@ -128,7 +146,24 @@
     <view class="muted" wx:if="{{sizeChartPreview.warnings.length}}">⚠️ {{sizeChartPreview.warnings[0]}}</view>
     <view class="confirm-row">
       <button class="btn btn-ghost grow" bindtap="closeSizeChart">取消</button>
-      <button class="btn btn-primary grow" bindtap="confirmSizeChart">确认采用（空值不覆盖）</button>
+      <button class="btn btn-primary grow" disabled="{{!sizeChartPreview.canApply}}" bindtap="confirmSizeChart">确认采用（空值不覆盖）</button>
+    </view>
+  </view>
+
+  <!-- 意见与问题反馈 -->
+  <view class="fade-mask" wx:if="{{feedbackModal.show}}" bindtap="closeFeedbackModal"></view>
+  <view class="sheet" wx:if="{{feedbackModal.show}}">
+    <view class="sheet-title">💬 意见与问题反馈</view>
+    <view class="chips">
+      <view class="chip {{feedbackModal.category==='suggestion'?'on':''}}" bindtap="setFeedbackCategory" data-c="suggestion">功能建议</view>
+      <view class="chip {{feedbackModal.category==='accuracy'?'on':''}}" bindtap="setFeedbackCategory" data-c="accuracy">建议准确度</view>
+      <view class="chip {{feedbackModal.category==='bug'?'on':''}}" bindtap="setFeedbackCategory" data-c="bug">异常报错</view>
+    </view>
+    <textarea class="ipt" style="min-height:140rpx;" placeholder="请描述你的建议或遇到的问题…" maxlength="1000" value="{{feedbackModal.content}}" bindinput="onFeedbackContent" />
+    <input class="ipt" placeholder="联系方式（选填，便于回访）" maxlength="128" value="{{feedbackModal.contact}}" bindinput="onFeedbackContact" />
+    <view class="confirm-row">
+      <button class="btn btn-ghost grow" bindtap="closeFeedbackModal">取消</button>
+      <button class="btn btn-primary grow" bindtap="submitAppFeedback">提交反馈</button>
     </view>
   </view>
 </view>

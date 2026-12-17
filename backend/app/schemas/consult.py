@@ -1,8 +1,21 @@
 from __future__ import annotations
 
+from datetime import date
+import math
 from typing import Annotated, Literal, Union
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator
+
+
+def _deadline(value: str) -> str:
+    return date.fromisoformat(value).isoformat()
+
+
+Deadline = Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$"), AfterValidator(_deadline)]
+
+
+class FeedbackRequest(BaseModel):
+    helpful: bool
 
 
 class CandidateIn(BaseModel):
@@ -10,38 +23,38 @@ class CandidateIn(BaseModel):
 
     candidate_id: str
     image_ids: list[str]
-    note: str = ""
-    price_fen: int | None = None
+    note: str = Field("", max_length=1200)
+    price_fen: int | None = Field(None, ge=0, le=1000000000)
 
 
 class AnalyzeRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    request_id: str
+    request_id: str = Field(min_length=1, max_length=64)
     mode: Literal["single", "pk", "rescue"]
     persona: Literal["spicy", "gentle"] = "spicy"
     candidates: list[CandidateIn] = []
     wardrobe_item_id: int | None = None
-    quick_tags: list[str] = []
-    note: str = ""
+    quick_tags: list[Annotated[str, Field(max_length=64)]] = Field(default_factory=list, max_length=12)
+    note: str = Field("", max_length=1200)
 
 
 class VerifyArrivalRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    request_id: str
+    request_id: str = Field(min_length=1, max_length=64)
     wardrobe_item_id: int
     tryon_image_ids: list[str] = []
     persona: Literal["spicy", "gentle"] = "spicy"
-    note: str = ""
+    note: str = Field("", max_length=1200)
 
 
 class FollowupRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int
-    content: str
-    image_ids: list[str] = []
+    content: str = Field(max_length=1500)
+    image_ids: list[str] = Field(default_factory=list, max_length=3)
 
 
 # --- 决策判别联合（action 为判别字段） ---
@@ -53,9 +66,10 @@ class BacaoDecision(BaseModel):
     action: Literal["bacao"]
     expected_version: int
     reference_candidate_id: str = "A"
-    amount_fen: int | None = None
+    amount_fen: int | None = Field(None, ge=0, le=1000000000)
     item_title: str = ""
-    confirmed_pitfalls: list[str] = []
+    reason: str = Field("", max_length=200)
+    confirmed_pitfalls: list[Annotated[str, Field(max_length=512)]] = Field(default_factory=list, max_length=20)
 
 
 class BuyChoice(BaseModel):
@@ -63,8 +77,9 @@ class BuyChoice(BaseModel):
 
     candidate_id: str
     status: Literal["pending_verify", "active"]
-    paid_price_fen: int | None = None
-    return_deadline: str | None = None
+    paid_price_fen: int | None = Field(None, ge=0, le=1000000000)
+    return_deadline: Deadline | None = None
+    category: Literal["top", "bottom", "outer", "dress", "shoes_acc"] | None = None
 
 
 class BuyDecision(BaseModel):
@@ -72,7 +87,7 @@ class BuyDecision(BaseModel):
 
     action: Literal["buy"]
     expected_version: int
-    choices: list[BuyChoice]
+    choices: list[BuyChoice] = Field(min_length=1, max_length=3)
 
 
 class KeepArrivalDecision(BaseModel):
@@ -89,8 +104,9 @@ class ReturnArrivalDecision(BaseModel):
     action: Literal["return_arrival"]
     expected_version: int
     expected_item_version: int
-    amount_fen: int | None = None
-    confirmed_pitfalls: list[str] = []
+    amount_fen: int | None = Field(None, ge=0, le=1000000000)
+    reason: str = Field("", max_length=200)
+    confirmed_pitfalls: list[Annotated[str, Field(max_length=512)]] = Field(default_factory=list, max_length=20)
 
 
 class ConfirmRescueDecision(BaseModel):
@@ -129,7 +145,7 @@ class DeceptionRadarItem(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     dimension: str
-    risk_level: str
+    risk_level: Literal["high", "medium", "low"]
     detail: str
 
 
@@ -164,11 +180,22 @@ class PkCandidateVerdict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     candidate_id: str
-    verdict: str
-    detected_price_fen: int | None = None
+    verdict: Literal["buy", "caution", "run"]
+    detected_price_fen: int | None = Field(None, ge=0)
     fit_comment: str = ""
     care_comment: str = ""
     match_comment: str = ""
+
+    @field_validator("detected_price_fen", mode="before")
+    @classmethod
+    def _coerce_price(cls, v):
+        if v is None or isinstance(v, bool):
+            return None
+        if isinstance(v, (int, float)):
+            if not math.isfinite(float(v)) or v < 0:
+                return None
+            return int(round(v))
+        return None
 
 
 class PkComparison(BaseModel):
@@ -186,8 +213,9 @@ class VerdictCard(BaseModel):
     verdict: str
     one_liner: str
     dust_prob: int | None = None
+    dust_risk: Literal["high", "medium", "low", "unknown"] = "unknown"
     detected_price_fen: int | None = None
-    evidence_quality: str = "high"
+    evidence_quality: str = "low"
     missing_evidence: list[str] = []
     size_advice: SizeAdvice | None = None
     deception_radar: list[DeceptionRadarItem] = []

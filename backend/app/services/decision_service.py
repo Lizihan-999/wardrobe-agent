@@ -50,17 +50,38 @@ def _immediate():
     raw = conn.connection
     prev = raw.isolation_level
     raw.isolation_level = None  # autocommit：手动控制 BEGIN IMMEDIATE / COMMIT
-    raw.execute("BEGIN IMMEDIATE")
+    began = False
     try:
+        raw.execute("BEGIN IMMEDIATE")
+        began = True
         yield conn
     except BaseException:
-        raw.execute("ROLLBACK")
+        if began:
+            try:
+                raw.execute("ROLLBACK")
+            except Exception:
+                pass
         raise
     else:
         raw.execute("COMMIT")
     finally:
         raw.isolation_level = prev
         conn.close()
+
+
+def _decision_reason_text(session: dict, decision) -> str:
+    explicit = (getattr(decision, "reason", None) or "").strip()
+    if explicit:
+        return explicit[:160]
+    pitfalls = [str(p).strip() for p in (getattr(decision, "confirmed_pitfalls", None) or []) if str(p).strip()]
+    if pitfalls:
+        return "；".join(pitfalls)[:160]
+    raw_card = session.get("verdict_card_json")
+    try:
+        card = json.loads(raw_card or "{}") if isinstance(raw_card, str) else (raw_card or {})
+    except ValueError:
+        card = {}
+    return str(card.get("one_liner") or "").strip()[:160]
 
 
 def _replay_or_conflict(conn, user_id: int, key: str, request_hash: str):
@@ -176,10 +197,11 @@ def execute_decision(user_id: int, session_id: int, decision, idempotency_key: s
             if decision.amount_fen is not None and decision.amount_fen < 0:
                 raise BizError("INVALID_INPUT", "金额必须为非负整数分", status_code=400)
             title = decision.item_title or session["title"] or "拔草单品"
+            reason_text = _decision_reason_text(session, decision)
             rec_id = _insert(
                 conn,
                 "INSERT INTO saving_records(user_id, item_title, image_url, amount_fen, reason, record_type, source, session_id, wardrobe_item_id, voided_at, created_at) VALUES(?,?,?,?,?,?,?,?,NULL,NULL,?)",
-                (user_id, title, session["cover_image_url"], decision.amount_fen, "", "bacao", "decision", session_id, now),
+                (user_id, title, session["cover_image_url"], decision.amount_fen, reason_text, "bacao", "decision", session_id, now),
             )
             result["saving_record_id"] = rec_id
             _upsert_pitfalls(conn, user_id, decision.confirmed_pitfalls, "bacao", session_id)
@@ -193,6 +215,8 @@ def execute_decision(user_id: int, session_id: int, decision, idempotency_key: s
             result["decision_status"] = "bacao"
 
         elif action == "buy":
+            if len({choice.candidate_id for choice in decision.choices}) != len(decision.choices):
+                raise BizError("INVALID_INPUT", "同一款不能重复选择")
             for choice in decision.choices:
                 if choice.candidate_id not in candidate_ids:
                     raise BizError("INVALID_ACTION", f"候选 {choice.candidate_id} 不存在", status_code=400)
@@ -200,9 +224,20 @@ def execute_decision(user_id: int, session_id: int, decision, idempotency_key: s
                 cand = next((c for c in candidates if c.get("candidate_id") == choice.candidate_id), {})
                 image_ids = cand.get("image_ids") or []
                 name = meta.get("name") or cand.get("note") or f"候选{choice.candidate_id}"
-                category = meta.get("category") or "top"
+                category = choice.category or meta.get("category")
+                if not category:
+                    raise BizError("CATEGORY_REQUIRED", "请选择商品品类后入库")
                 image_id = image_ids[0] if image_ids else None
                 image_url = payload.get("candidate_image_urls", {}).get(choice.candidate_id, "")
+                raw_tags = meta.get("tags") if isinstance(meta.get("tags"), list) else []
+                clean_tags: list[str] = []
+                for t in raw_tags:
+                    if isinstance(t, (str, int, float)) and not isinstance(t, bool):
+                        ts = str(t).strip()[:24]
+                        if ts and ts not in clean_tags:
+                            clean_tags.append(ts)
+                        if len(clean_tags) >= 8:
+                            break
                 item_id = _insert(
                     conn,
                     "INSERT INTO wardrobe_items(user_id, name, image_id, image_url, category, color, seasons_json, tags_json, care_note, status, paid_price_fen, source_session_id, candidate_id, return_deadline, version, created_at, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?)",
@@ -214,7 +249,7 @@ def execute_decision(user_id: int, session_id: int, decision, idempotency_key: s
                         category,
                         meta.get("color", ""),
                         json.dumps([]),
-                        json.dumps([]),
+                        json.dumps(clean_tags, ensure_ascii=False),
                         "",
                         choice.status,
                         choice.paid_price_fen,
@@ -245,10 +280,11 @@ def execute_decision(user_id: int, session_id: int, decision, idempotency_key: s
                 new_status, session_status = "active", "kept"
             else:
                 _update_item_status(conn, item, "returned", decision.expected_item_version)
+                reason_text = _decision_reason_text(session, decision)
                 rec_id = _insert(
                     conn,
                     "INSERT INTO saving_records(user_id, item_title, image_url, amount_fen, reason, record_type, source, session_id, wardrobe_item_id, voided_at, created_at) VALUES(?,?,?,?,?,?,?,?,?,NULL,?)",
-                    (user_id, item["name"], item["image_url"], decision.amount_fen, "", "return", "decision", session_id, item["id"], now),
+                    (user_id, item["name"], item["image_url"], decision.amount_fen, reason_text, "return", "decision", session_id, item["id"], now),
                 )
                 result["saving_record_id"] = rec_id
                 _upsert_pitfalls(conn, user_id, decision.confirmed_pitfalls, "return", session_id)
@@ -311,6 +347,8 @@ def undo_return(user_id: int, item_id: int, expected_item_version: int, idempote
         )
         session_id = session["id"] if session else None
         if session_id:
+            _update(conn, "UPDATE pitfall_rules SET is_active=0 WHERE user_id=? AND source='return' AND source_session_id=?",
+                    (user_id, session_id))
             _update(
                 conn,
                 "UPDATE consult_sessions SET decision_status='return_undone', version=version+1, updated_at=? WHERE id=?",

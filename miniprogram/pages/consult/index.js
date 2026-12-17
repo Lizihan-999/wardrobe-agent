@@ -1,6 +1,7 @@
 const api = require('../../utils/api');
 const { yuanToFen, fenToYuan, VERDICT_BADGE, DECISION_STATUS_LABEL, MODE_LABEL } = require('../../utils/format');
 
+const CATEGORIES = ['top', 'bottom', 'outer', 'dress', 'shoes_acc'];
 const QUICK_TAGS = ['挂拍看值不值', '懒得打理怕吃灰', '尺码拿不准', '怕显胖显壮', '通勤穿', '价格虚高嫌疑', '想要基础百搭款', '怕撞款'];
 
 const CONFIRM_TEXT = {
@@ -52,6 +53,8 @@ Page({
     bacaoTitle: '',
     bacaoPitfallOptions: [],
     buyChoices: [],
+    categoryNames: ['上装', '下装', '外套', '连衣裙', '鞋履配饰'],
+    returnReason: '',
     returnAmount: '',
     returnPitfallOptions: [],
   },
@@ -60,7 +63,10 @@ Page({
     this._sessionSeq = 0;
     this._draftRev = { single: 0, pk: 0, rescue: 0 };
     this.loadHistory();
-    this.loadDemoSamples();
+    if (api.isDemo) this.loadDemoSamples();
+    api.request({ path: '/api/profile' }).then(p => {
+      if (!this._pickedPersona && !this.data.session) this.setData({ persona: p.default_persona || 'spicy' });
+    }).catch(() => {});
     this.loadIdleWardrobe();
   },
 
@@ -110,6 +116,7 @@ Page({
       this.loadHistory();
     }
     if (app.globalData.wardrobeDirty || this.data.mode === 'rescue') {
+      app.globalData.wardrobeDirty = false;
       this.loadIdleWardrobe();
     }
   },
@@ -134,6 +141,7 @@ Page({
   },
 
   switchPersona(e) {
+    this._pickedPersona = true;
     this.setData({ persona: e.currentTarget.dataset.p });
   },
 
@@ -243,6 +251,7 @@ Page({
   // ---- 单件 ----
   chooseSingleImage() {
     const left = 4 - this.data.single.images.length;
+    if (left <= 0) return;
     wx.chooseMedia({
       count: left,
       mediaType: ['image'],
@@ -284,7 +293,10 @@ Page({
         const paths = res.tempFiles.map((f) => f.tempFilePath);
         const slots = this.data.pk.slots.map((s) => Object.assign({}, s));
         paths.forEach((p, i) => {
-          if (slots[i]) slots[i].images = [p];
+          if (slots[i]) {
+            const existing = slots[i].images || [];
+            slots[i].images = existing.length ? existing.concat([p]).slice(0, 3) : [p];
+          }
         });
         this.setData({ 'pk.slots': slots });
       },
@@ -294,6 +306,7 @@ Page({
     const i = e.currentTarget.dataset.i;
     const slot = this.data.pk.slots[i];
     const left = 3 - slot.images.length;
+    if (left <= 0) return;
     wx.chooseMedia({
       count: left,
       mediaType: ['image'],
@@ -369,7 +382,7 @@ Page({
     const plan = { paths: [], candidates: [], wardrobe_item_id: null, quick_tags: [], note: '' };
     if (mode === 'single') {
       const d = this.data.single;
-      if (!d.images.length) return { error: '请先上传至少 1 张商品图（或点上方一键装填样衣）' };
+      if (!d.images.length) return { error: '请先上传至少 1 张商品图' };
       plan.paths = d.images;
       plan.candidates = [{ candidate_id: 'A', note: d.note, price_fen: yuanToFen(d.price), imageIds: d.images.map((_, j) => j) }];
       plan.quick_tags = d.tags.filter((t) => t.on).map((t) => t.text);
@@ -385,7 +398,7 @@ Page({
           plan.candidates.push({ candidate_id: slot.id, note: slot.note, price_fen: yuanToFen(slot.price), imageIds: ids });
         }
       });
-      if (plan.candidates.length < 2) return { error: 'PK 至少需要 2 款图片（或点一键装填3款样衣）' };
+      if (plan.candidates.length < 2) return { error: 'PK 至少需要 2 款图片' };
       plan.quick_tags = this.data.pk.tags.filter((t) => t.on).map((t) => t.text);
       plan.note = this.data.pk.note;
     } else {
@@ -404,81 +417,60 @@ Page({
     return plan;
   },
 
-  startAnalyze() {
+  async startAnalyze() {
+    if (this.data.loading.active) return;
     const plan = this.preparePlan();
-    if (plan.error) {
-      wx.showToast({ title: plan.error, icon: 'none' });
-      return;
-    }
+    if (plan.error) return wx.showToast({ title: plan.error, icon: 'none' });
     const analyzeSeq = this._nextSessionSeq();
-    this.setData({ loading: { active: true, stage: plan.paths.length ? '上传实拍图中…' : '读取衣橱单品档案…' } });
-    const uploadStep = plan.paths.length ? api.uploadImages(plan.paths) : Promise.resolve([]);
-    uploadStep
-      .then((ids) => {
-        const failed = ids.filter((x) => !x).length;
-        if (failed) {
-          this.setData({ loading: { active: false, stage: '' } });
-          wx.showToast({ title: failed + ' 张图片上传失败，请重试', icon: 'none' });
-          throw { __skip: true };
-        }
-        this.setData({ 'loading.stage': '拆解版型猫腻与面料洗护风险…' });
-        const candidates = plan.candidates.map((c) => ({
-          candidate_id: c.candidate_id,
-          note: c.note,
-          price_fen: c.price_fen,
-          image_ids: c.imageIds.map((i) => ids[i].image_id),
-        }));
-        const payload = {
-          request_id: api.newRequestId(),
-          mode: this.data.mode,
-          persona: this.data.persona,
-          candidates,
-          wardrobe_item_id: plan.wardrobe_item_id,
-          quick_tags: plan.quick_tags,
-          note: plan.note,
-        };
-        this.lastRequestId = payload.request_id;
-        const timer = setTimeout(() => this.setData({ 'loading.stage': '比对黄金标杆尺码与衣橱主力单品…' }), 1200);
-        return api.request({ path: '/api/consult/analyze', method: 'POST', data: payload, timeout: 60000 }).then((res) => {
-          clearTimeout(timer);
-          return res;
+    const { mode, persona } = this.data;
+    const draft = Object.assign({ mode, persona }, plan);
+    this.setData({ loading: { active: true, stage: '正在核对商品图片和你的需求…' } });
+    try {
+      const session = await api.analyzeDraft(this, '/api/consult/analyze', draft, ids => ({
+        mode, persona, wardrobe_item_id: plan.wardrobe_item_id, quick_tags: plan.quick_tags, note: plan.note,
+        candidates: plan.candidates.map(c => ({
+          candidate_id: c.candidate_id, note: c.note, price_fen: c.price_fen,
+          image_ids: c.imageIds.map(i => ids[i]),
+        })),
+      }));
+      if (this._sessionSeq !== analyzeSeq) return;
+      this.setData({ lastSession: null, updated: false, followupText: '', followupImages: [] });
+      this.applySessionView(session);
+      this.refreshSession(session.id);
+      this.loadHistory();
+    } catch (err) {
+      if (err.statusCode === 0 && this._pending) {
+        this.lastRequestId = this._pending.id;
+        wx.showModal({
+          title: '连接中断', content: '请求可能仍在处理中，尝试找回结果？',
+          success: r => { if (r.confirm) this.recover(); },
         });
-      })
-      .then((session) => {
-        if (!session) return;
-        this.setData({ loading: { active: false, stage: '' } });
-        if (this._sessionSeq !== analyzeSeq) return;
-        this.setData({ lastSession: null, updated: false, followupText: '', followupImages: [] });
-        this.applySessionView(session);
-        this.refreshSession(session.id);
-        this.loadHistory();
-      })
-      .catch((err) => {
-        if (err && err.__skip) return;
-        this.setData({ loading: { active: false, stage: '' } });
-        if (this.lastRequestId && (!err || err.statusCode === 0 || err.retryable)) {
-          wx.showModal({
-            title: '提示',
-            content: '请求可能仍在后台处理，尝试找回结果？',
-            success: (r) => {
-              if (r.confirm) this.recover();
-            },
-          });
-        } else {
-          wx.showToast({ title: (err && err.message) || '鉴定失败', icon: 'none' });
-        }
-      });
+      } else wx.showToast({ title: err.message || '鉴定失败', icon: 'none' });
+    } finally {
+      this.setData({ loading: { active: false, stage: '' } });
+    }
   },
 
-  recover() {
+  async recover(attempt) {
     if (!this.lastRequestId) return;
-    const seq = this._nextSessionSeq();
-    api.fetchByRequest(this.lastRequestId).then((session) => {
+    const step = typeof attempt === 'number' ? attempt : 0;
+    const seq = step === 0 ? this._nextSessionSeq() : this._sessionSeq;
+    try {
+      const session = await api.fetchByRequest(this.lastRequestId);
       if (this._sessionSeq !== seq) return;
+      this._pending = null;
       this.setData({ updated: false, followupText: '', followupImages: [] });
       this.applySessionView(session);
       this.refreshSession(session.id);
-    }).catch((err) => wx.showToast({ title: err.message || '找回失败', icon: 'none' }));
+      this.loadHistory();
+    } catch (err) {
+      if (this._sessionSeq !== seq) return;
+      if ((err.statusCode === 404 || err.statusCode === 0) && step < 2) {
+        setTimeout(() => this.recover(step + 1), 1500 * (step + 1));
+        return;
+      }
+      wx.showToast({ title: err.message || '找回失败', icon: 'none' });
+    }
   },
 
   applySessionView(s) {
@@ -524,7 +516,7 @@ Page({
         id: m.id,
         role: m.role,
         content: m.content,
-        _urls: (m.image_urls || []).map(api.resolveImageUrl),
+        _urls: (m.image_urls || []).map(api.resolveImageUrl).filter(Boolean),
         verdict_revision_after: m.verdict_revision_after,
       }));
       this.setData({ messages });
@@ -560,33 +552,39 @@ Page({
     this.setData({ followupImages: images });
   },
   onFollowupText(e) { this.setData({ followupText: e.detail.value }); },
-  sendFollowup() {
+  async sendFollowup() {
     const content = this.data.followupText.trim();
     const images = this.data.followupImages;
-    if (!content && !images.length) return;
+    if (this.data.sending || (!content && !images.length)) return;
+    this.setData({ sending: true });
     const session = this.data.session;
-    const submit = (image_ids) => {
-      api
-        .request({
-          path: '/api/consult/' + session.id + '/followup',
-          method: 'POST',
-          data: { expected_version: session.version, content, image_ids },
-          timeout: 60000,
-        })
-        .then((res) => {
-          this.setData({ followupText: '', followupImages: [], updated: !!res.updated_verdict_card });
-          this.refreshSession(session.id);
-        })
-        .catch((err) => wx.showToast({ title: err.message || '追问失败', icon: 'none' }));
-    };
-    if (images.length) {
-      api.uploadImages(images).then((ids) => {
-        const ok = ids.filter(Boolean).map((x) => x.image_id);
-        submit(ok);
+    const seq = this._sessionSeq;
+    try {
+      let uploadErr = null;
+      const files = await api.uploadImages(images, (err) => {
+        if (!uploadErr) uploadErr = err;
       });
-    } else {
-      submit([]);
-    }
+      if (files.some(f => !f)) throw uploadErr || { message: '补充图片上传失败，请重试' };
+      const res = await api.request({
+        path: '/api/consult/' + session.id + '/followup', method: 'POST', timeout: 60000,
+        data: { expected_version: session.version, content, image_ids: files.map(f => f.image_id) },
+      });
+      if (this._sessionSeq === seq && this.data.session && this.data.session.id === session.id) {
+        this.setData({ followupText: '', followupImages: [], updated: !!res.updated_verdict_card });
+        this.refreshSession(session.id);
+      }
+    } catch (err) {
+      wx.showToast({ title: err.message || '追问失败', icon: 'none' });
+    } finally { this.setData({ sending: false }); }
+  },
+
+  feedback(e) {
+    const id = this.data.session.id;
+    const helpful = e.currentTarget.dataset.vote === 'yes';
+    api.request({ path: '/api/consult/' + id + '/feedback', method: 'PUT', data: { helpful } })
+      .then(() => {
+        if (this.data.session && this.data.session.id === id) this.setData({ 'session.helpful': helpful });
+      }).catch(err => wx.showToast({ title: err.message, icon: 'none' }));
   },
 
   // ---- 历史与实战案例 ----
@@ -639,7 +637,7 @@ Page({
         bacaoRef: ref,
         bacaoAmount: refPrice === null || refPrice === undefined ? '' : String(refPrice / 100),
         bacaoTitle: this.data.session.title || '',
-        bacaoPitfallOptions: (card.suggested_pitfalls || []).map((t) => ({ text: t, on: true })),
+        bacaoPitfallOptions: (card.suggested_pitfalls || []).map((t) => ({ text: t, on: false })),
       });
     } else if (action === 'buy') {
       let choices;
@@ -661,12 +659,17 @@ Page({
           deadline: '',
         }];
       }
+      choices.forEach(c => {
+        const product = this.data.session.candidate_cards.find(p => p.candidate_id === c.candidate_id);
+        c.categoryIndex = CATEGORIES.indexOf(product && product.category);
+        if (product && product.price_fen != null) c.price = String(product.price_fen / 100);
+      });
       this.setData({ popup: { type: 'buy', action: 'buy' }, buyChoices: choices });
     } else if (action === 'return_arrival') {
       this.setData({
-        popup: { type: 'return_arrival', action: 'return_arrival' },
+        popup: { type: 'return_arrival', action: 'return_arrival' }, returnReason: '',
         returnAmount: card.detected_price_fen === null || card.detected_price_fen === undefined ? '' : String(card.detected_price_fen / 100),
-        returnPitfallOptions: (card.suggested_pitfalls || []).map((t) => ({ text: t, on: true })),
+        returnPitfallOptions: (card.suggested_pitfalls || []).map((t) => ({ text: t, on: false })),
       });
     } else {
       this.setData({ popup: { type: 'confirm', action }, confirmText: CONFIRM_TEXT[action] || '确认执行？' });
@@ -706,6 +709,10 @@ Page({
     const i = e.currentTarget.dataset.i;
     this.setData({ ['buyChoices[' + i + '].price']: e.detail.value });
   },
+  onBuyCategory(e) {
+    this.setData({ ['buyChoices[' + e.currentTarget.dataset.i + '].categoryIndex']: Number(e.detail.value) });
+  },
+  onReturnReason(e) { this.setData({ returnReason: e.detail.value }); },
   onBuyDeadline(e) {
     const i = e.currentTarget.dataset.i;
     this.setData({ ['buyChoices[' + i + '].deadline']: e.detail.value });
@@ -740,6 +747,8 @@ Page({
   },
 
   submitBacao() {
+    if (this._deciding) return;
+    this._deciding = true;
     const amount = yuanToFen(this.data.bacaoAmount);
     const payload = {
       action: 'bacao',
@@ -749,15 +758,20 @@ Page({
       item_title: this.data.bacaoTitle,
       confirmed_pitfalls: this.data.bacaoPitfallOptions.filter((p) => p.on).map((p) => p.text),
     };
-    this.submitDecision(payload).then(() => this.afterDecision()).catch((err) => wx.showToast({ title: err.message || '操作失败', icon: 'none' }));
+    this.submitDecision(payload)
+      .then(() => this.afterDecision())
+      .catch((err) => wx.showToast({ title: err.message || '操作失败', icon: 'none' }))
+      .finally(() => { this._deciding = false; });
   },
 
   submitBuy() {
+    if (this._deciding) return;
     const choices = this.data.buyChoices
       .filter((c) => c.selected)
       .map((c) => ({
         candidate_id: c.candidate_id,
         status: c.status,
+        category: CATEGORIES[c.categoryIndex],
         paid_price_fen: yuanToFen(c.price),
         return_deadline: c.status === 'pending_verify' && c.deadline ? c.deadline : null,
       }));
@@ -765,8 +779,13 @@ Page({
       wx.showToast({ title: '请至少选择一款', icon: 'none' });
       return;
     }
+    if (choices.some(c => !c.category)) return wx.showToast({ title: '请先确认商品品类', icon: 'none' });
+    this._deciding = true;
     const payload = { action: 'buy', expected_version: this.data.session.version, choices };
-    this.submitDecision(payload).then(() => this.afterDecision()).catch((err) => wx.showToast({ title: err.message || '入库失败', icon: 'none' }));
+    Promise.resolve(this.submitDecision(payload))
+      .then(() => this.afterDecision())
+      .catch((err) => wx.showToast({ title: err.message || '入库失败', icon: 'none' }))
+      .finally(() => { this._deciding = false; });
   },
 
   submitReturn() {
@@ -774,21 +793,27 @@ Page({
     const payload = {
       action: 'return_arrival',
       expected_version: this.data.session.version,
+      reason: this.data.returnReason.trim(),
       amount_fen: amount,
-      confirmed_pitfalls: this.data.returnPitfallOptions.filter((p) => p.on).map((p) => p.text),
+      confirmed_pitfalls: this.data.returnPitfallOptions.filter(p => p.on).map(p => p.text)
+        .concat(this.data.returnReason.trim()).filter(Boolean),
     };
     this.confirmWithItem(payload);
   },
 
   confirmWithItem(payload) {
+    if (this._deciding) return;
     const itemId = this.data.session.target_item_id;
     if (!itemId) {
       wx.showToast({ title: '该会话未关联衣橱单品', icon: 'none' });
       return;
     }
-    api.request({ path: '/api/wardrobe/' + itemId }).then((item) => {
-      return this.submitDecision(Object.assign({ expected_item_version: item.version }, payload));
-    }).then(() => this.afterDecision()).catch((err) => wx.showToast({ title: err.message || '操作失败', icon: 'none' }));
+    this._deciding = true;
+    api.request({ path: '/api/wardrobe/' + itemId })
+      .then((item) => this.submitDecision(Object.assign({ expected_item_version: item.version }, payload)))
+      .then(() => this.afterDecision())
+      .catch((err) => wx.showToast({ title: err.message || '操作失败', icon: 'none' }))
+      .finally(() => { this._deciding = false; });
   },
 
   submitConfirm() {

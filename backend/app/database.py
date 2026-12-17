@@ -41,3 +41,15 @@ def init_db() -> None:
     with engine.begin() as conn:
         for ddl in _PARTIAL_INDEXES:
             conn.execute(text(ddl))
+        cols = {row[1] for row in conn.execute(text("PRAGMA table_info(model_calls)")).all()}
+        if "latency_ms" not in cols:
+            conn.execute(text("ALTER TABLE model_calls ADD COLUMN latency_ms INTEGER"))
+        if "error_code" not in cols:
+            conn.execute(text("ALTER TABLE model_calls ADD COLUMN error_code VARCHAR(64)"))
+        if "retry_count" not in cols:
+            conn.execute(text("ALTER TABLE model_calls ADD COLUMN retry_count INTEGER DEFAULT 0"))
+        if "telemetry_json" not in cols:
+            conn.execute(text("ALTER TABLE model_calls ADD COLUMN telemetry_json JSON"))
+        profile_cols = {row[1] for row in conn.execute(text("PRAGMA table_info(user_profiles)")).all()}
+        if "sizing_updated_at" not in profile_cols:
+            conn.execute(text("ALTER TABLE user_profiles ADD COLUMN sizing_updated_at DATETIME"))

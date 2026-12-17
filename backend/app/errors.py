@@ -57,7 +57,7 @@ def install_error_handlers(app: FastAPI) -> None:
     async def _validation(request: Request, exc: RequestValidationError):
         return JSONResponse(
             status_code=422,
-            content=_body("INVALID_INPUT", "请求参数校验失败", 422, details=exc.errors()),
+            content=_body("INVALID_INPUT", "请求参数校验失败", 422, details=[{"field": e["loc"], "type": e["type"]} for e in exc.errors()]),
         )
 
     @app.exception_handler(StarletteHTTPException)
@@ -71,5 +71,5 @@ def install_error_handlers(app: FastAPI) -> None:
     async def _unhandled(request: Request, exc: Exception):
         return JSONResponse(
             status_code=500,
-            content=_body("INTERNAL_ERROR", "服务内部错误", 500, details={"detail": str(exc)}),
+            content=_body("INTERNAL_ERROR", "服务内部错误", 500, details=None),
         )

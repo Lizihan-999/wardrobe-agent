@@ -36,6 +36,7 @@ Page({
     rules: [],
     newRuleText: '',
     sizeChartPreview: null,
+    feedbackModal: { show: false, category: 'suggestion', content: '', contact: '' },
   },
 
   onLoad() {
@@ -94,6 +95,8 @@ Page({
   },
 
   saveProfile() {
+    if (this._savingProfile) return;
+    this._savingProfile = true;
     const t = this.data.topBenchmark;
     const b = this.data.bottomBenchmark;
     const payload = {
@@ -106,9 +109,10 @@ Page({
       bottom_benchmark: { waist: toNumOrNull(b.waist), hip: toNumOrNull(b.hip), length: toNumOrNull(b.length), note: b.note || null },
       default_persona: this.data.defaultPersona,
     };
-    api.request({ path: '/api/profile', method: 'PUT', data: payload }).then(() => {
-      wx.showToast({ title: '已保存', icon: 'success' });
-    }).catch((err) => wx.showToast({ title: err.message || '保存失败', icon: 'none' }));
+    api.request({ path: '/api/profile', method: 'PUT', data: payload })
+      .then(() => { wx.showToast({ title: '已保存', icon: 'success' }); })
+      .catch((err) => wx.showToast({ title: err.message || '保存失败', icon: 'none' }))
+      .finally(() => { this._savingProfile = false; });
   },
 
   // ---- 省钱账本 ----
@@ -197,6 +201,26 @@ Page({
     }).catch((err) => wx.showToast({ title: err.message || '删除失败', icon: 'none' }));
   },
 
+  leave(e) {
+    if (this._leaving) return;
+    const erase = e.currentTarget.dataset.action === 'delete';
+    wx.showModal({
+      title: erase ? '注销并清除内测数据？' : '退出登录？',
+      content: erase ? '将清除账号、图片、衣橱、分析和账本，保留匿名模型用量。已有加密备份会按保留期轮换清除。' : '下次进入需要重新输入邀请码。',
+      confirmText: erase ? '确认注销' : '退出',
+      success: (answer) => {
+        if (!answer.confirm || this._leaving) return;
+        this._leaving = true;
+        api.request({ path: erase ? '/api/account/me' : '/api/account/logout', method: erase ? 'DELETE' : 'POST' })
+          .then((res) => {
+            api.reset();
+            if (res.pending_files) wx.showModal({title: '账号已注销', content: '少量文件等待清理，请联系内测组织者。', showCancel: false});
+          }).catch(err => wx.showToast({ title: err.message || '操作失败', icon: 'none' }))
+          .finally(() => { this._leaving = false; });
+      },
+    });
+  },
+
   // ---- 尺码表截图提取 ----
   chooseSizeChart(e) {
     const target = e.currentTarget.dataset.t;
@@ -206,38 +230,17 @@ Page({
       success: (res) => {
         const filePath = res.tempFiles[0].tempFilePath;
         wx.showLoading({ title: '提取尺码' });
-        wx.uploadFile({
-          url: api.BASE_URL + '/api/profile/extract-size-chart',
-          filePath,
-          name: 'file',
-          formData: { target_type: target },
-          header: { 'X-User-Id': '1' },
-          timeout: 60000,
-          success: (r) => {
-            wx.hideLoading();
-            let payload;
-            try {
-              payload = JSON.parse(r.data);
-            } catch (err) {
-              wx.showToast({ title: '响应解析失败', icon: 'none' });
-              return;
-            }
-            if (r.statusCode >= 200 && r.statusCode < 300) {
-              payload.valueRows = Object.keys(payload.values || {}).map((k) => ({
-                key: k,
-                label: VALUE_LABEL[k] || k,
-                val: payload.values[k] === null || payload.values[k] === undefined ? '未识别' : String(payload.values[k]),
-              }));
-              this.setData({ sizeChartPreview: payload });
-            } else {
-              const e2 = payload.error || {};
-              wx.showToast({ title: e2.message || '提取失败', icon: 'none' });
-            }
-          },
-          fail: () => {
-            wx.hideLoading();
-            wx.showToast({ title: '上传失败', icon: 'none' });
-          },
+        api.uploadChart(filePath, target).then((payload) => {
+          payload.valueRows = Object.keys(payload.values || {}).map((k) => ({
+            key: k, label: target === 'bottom' && k === 'length' ? '裤长 / 裙长' : VALUE_LABEL[k] || k,
+            val: payload.values[k] == null ? '未识别' : String(payload.values[k]),
+          }));
+          payload.canApply = payload.valueRows.some(row => row.val !== '未识别');
+          this.setData({ sizeChartPreview: payload });
+          wx.hideLoading();
+        }).catch((err) => {
+          wx.hideLoading();
+          wx.showToast({ title: err.message || '提取失败', icon: 'none' });
         });
       },
     });
@@ -245,7 +248,7 @@ Page({
   closeSizeChart() { this.setData({ sizeChartPreview: null }); },
   confirmSizeChart() {
     const p = this.data.sizeChartPreview;
-    if (!p) return;
+    if (!p || !p.canApply) return;
     const target = p.target_type === 'bottom' ? 'bottomBenchmark' : 'topBenchmark';
     const merged = Object.assign({}, this.data[target]);
     Object.keys(p.values || {}).forEach((k) => {
@@ -254,5 +257,53 @@ Page({
     });
     this.setData({ [target]: merged, sizeChartPreview: null });
     this.saveProfile();
+  },
+
+  exportPersonalData() {
+    wx.showLoading({ title: '导出中' });
+    api.request({ path: '/api/account/export' }).then((payload) => {
+      wx.hideLoading();
+      const text = JSON.stringify(payload, null, 2);
+      wx.setClipboardData({
+        data: text.slice(0, 60000),
+        success: () => wx.showModal({
+          title: '个人数据已导出',
+          content: '已复制 JSON 摘要到剪贴板，共 ' + (payload.wardrobe_items || []).length + ' 件衣物、' + (payload.consult_sessions || []).length + ' 次鉴款记录。',
+          showCancel: false,
+        }),
+      });
+    }).catch((err) => {
+      wx.hideLoading();
+      wx.showToast({ title: err.message || '导出失败', icon: 'none' });
+    });
+  },
+  openFeedbackModal() {
+    this.setData({ feedbackModal: { show: true, category: 'suggestion', content: '', contact: '' } });
+  },
+  closeFeedbackModal() {
+    this.setData({ 'feedbackModal.show': false });
+  },
+  setFeedbackCategory(e) {
+    this.setData({ 'feedbackModal.category': e.currentTarget.dataset.c || 'suggestion' });
+  },
+  onFeedbackContent(e) {
+    this.setData({ 'feedbackModal.content': e.detail.value });
+  },
+  onFeedbackContact(e) {
+    this.setData({ 'feedbackModal.contact': e.detail.value });
+  },
+  submitAppFeedback() {
+    const f = this.data.feedbackModal;
+    if (!String(f.content || '').trim()) {
+      return wx.showToast({ title: '请先填写反馈内容', icon: 'none' });
+    }
+    api.request({
+      path: '/api/account/feedback',
+      method: 'POST',
+      data: { category: f.category, content: f.content.trim(), contact: (f.contact || '').trim() },
+    }).then(() => {
+      this.setData({ 'feedbackModal.show': false });
+      wx.showToast({ title: '感谢反馈，已记录', icon: 'success' });
+    }).catch((err) => wx.showToast({ title: err.message || '提交失败', icon: 'none' }));
   },
 });

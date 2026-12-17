@@ -1,5 +1,6 @@
 {
   "pages": [
+    "pages/entry/index",
     "pages/consult/index",
     "pages/wardrobe/index",
     "pages/profile/index"

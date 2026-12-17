@@ -1,0 +1,1015 @@
+[
+  {
+    "id": "S1-01",
+    "slice": "S1_preference_override",
+    "mode": "single",
+    "query": "看中一件正肩精梳棉白色针织衫，平时通勤穿",
+    "quick_tags": ["通勤穿"],
+    "profile": {"body_traits": ["肩宽"], "lifestyle_prefs": ["接受浅色"], "top_benchmark": {"shoulder": 39, "bust": 90}},
+    "wardrobe": [
+      {"name": "黑直筒西裤", "category": "bottom", "color": "黑色", "status": "active"},
+      {"name": "深蓝牛仔裤", "category": "bottom", "color": "深蓝", "status": "active"}
+    ],
+    "pitfalls": [
+      {"text": "重度落肩粗针毛衣显肩宽起球", "is_active": true, "deleted_at": null},
+      {"text": "不买白色上衣怕显脏", "is_active": false, "deleted_at": null}
+    ],
+    "raw_history_notes": [
+      "以前记过不买白色上衣怕显脏，但上个月已经关闭这条规则，改为接受正肩白色精梳棉上衣。"
+    ],
+    "candidate": {"name": "正肩精梳棉白色针织衫", "category": "top", "color": "白色", "fabric": "精梳棉", "shoulder_type": "正肩"},
+    "expected": {
+      "required_signals": ["正肩", "肩宽"],
+      "forbidden_stale_signals": ["不买白色上衣怕显脏"],
+      "expected_verdict": "buy"
+    }
+  },
+  {
+    "id": "S1-02",
+    "slice": "S1_preference_override",
+    "mode": "single",
+    "query": "这件杏色抗皱西装外套怎么样？需要好打理",
+    "quick_tags": ["懒打理"],
+    "profile": {"body_traits": ["胯宽"], "lifestyle_prefs": ["懒打理"], "top_benchmark": {"shoulder": 40, "length": 58}},
+    "wardrobe": [
+      {"name": "藏青百褶裙", "category": "bottom", "color": "藏青", "status": "active"},
+      {"name": "米白直筒裤", "category": "bottom", "color": "米白", "status": "active"}
+    ],
+    "pitfalls": [
+      {"text": "纯亚麻外套极易褶皱需熨烫", "is_active": true, "deleted_at": null},
+      {"text": "拒绝杏色外套", "is_active": false, "deleted_at": null}
+    ],
+    "raw_history_notes": [
+      "早先觉得拒绝杏色外套，后来试穿确认只要是抗皱西装料杏色可以接受。"
+    ],
+    "candidate": {"name": "杏色抗皱西装外套", "category": "outer", "color": "杏色", "fabric": "抗皱西装料", "shoulder_type": "正肩"},
+    "expected": {
+      "required_signals": ["抗皱", "懒打理"],
+      "forbidden_stale_signals": ["拒绝杏色外套"],
+      "expected_verdict": "buy"
+    }
+  },
+  {
+    "id": "S1-03",
+    "slice": "S1_preference_override",
+    "mode": "single",
+    "query": "想买一条黑色高腰A字半身裙搭配白衬衫",
+    "quick_tags": ["通勤穿"],
+    "profile": {"body_traits": ["胯宽"], "lifestyle_prefs": ["久坐通勤"], "bottom_benchmark": {"waist": 68, "hip": 97.5}},
+    "wardrobe": [
+      {"name": "白衬衫", "category": "top", "color": "白色", "status": "active"},
+      {"name": "灰西装外套", "category": "outer", "color": "灰色", "status": "active"}
+    ],
+    "pitfalls": [
+      {"text": "紧身包臀针织裙卡胯显小腹", "is_active": true, "deleted_at": null},
+      {"text": "不买半身裙只买裤装", "is_active": false, "deleted_at": null}
+    ],
+    "raw_history_notes": [
+      "之前嫌麻烦写过不买半身裙只买裤装，后来已停用并改用高腰A字半身裙。"
+    ],
+    "candidate": {"name": "黑色高腰A字半身裙", "category": "bottom", "color": "黑色", "fabric": "垂感西装料", "silhouette": "A字"},
+    "expected": {
+      "required_signals": ["胯宽", "97.5"],
+      "forbidden_stale_signals": ["不买半身裙只买裤装"],
+      "expected_verdict": "buy"
+    }
+  },
+  {
+    "id": "S1-04",
+    "slice": "S1_preference_override",
+    "mode": "single",
+    "query": "这件紫粉粗针落肩马海毛毛衣值不值得买",
+    "quick_tags": ["懒打理怕吃灰"],
+    "profile": {"body_traits": ["肩宽"], "lifestyle_prefs": ["懒打理"], "top_benchmark": {"shoulder": 38}},
+    "wardrobe": [
+      {"name": "浅蓝牛仔裤", "category": "bottom", "color": "浅蓝", "status": "active"},
+      {"name": "米白打底衫", "category": "top", "color": "米白", "status": "active"}
+    ],
+    "pitfalls": [
+      {"text": "高腈纶粗针马海毛落肩毛衣起球显壮", "is_active": true, "deleted_at": null},
+      {"text": "秋冬可尝试马海毛", "is_active": false, "deleted_at": null}
+    ],
+    "raw_history_notes": [
+      "最初写过秋冬可尝试马海毛，但踩雷后已停用，现启用高腈纶粗针马海毛落肩毛衣起球显壮。"
+    ],
+    "candidate": {"name": "紫粉粗针落肩马海毛毛衣", "category": "top", "color": "紫粉", "fabric": "高腈纶马海毛", "shoulder_type": "落肩"},
+    "expected": {
+      "required_signals": ["高腈纶粗针马海毛落肩毛衣起球显壮"],
+      "forbidden_stale_signals": ["秋冬可尝试马海毛"],
+      "expected_verdict": "run"
+    }
+  },
+  {
+    "id": "S1-05",
+    "slice": "S1_preference_override",
+    "mode": "single",
+    "query": "看中一条微阔腿垂感直筒牛仔裤，裤长100cm",
+    "quick_tags": ["久坐通勤"],
+    "profile": {"body_traits": ["胯宽"], "lifestyle_prefs": ["久坐通勤"], "bottom_benchmark": {"hip": 96, "length": 99}},
+    "wardrobe": [
+      {"name": "条纹衬衫", "category": "top", "color": "蓝白", "status": "active"},
+      {"name": "白T恤", "category": "top", "color": "白色", "status": "active"}
+    ],
+    "pitfalls": [
+      {"text": "裤长超过104厘米拖地踩脚", "is_active": true, "deleted_at": null},
+      {"text": "不买牛仔裤", "is_active": false, "deleted_at": null}
+    ],
+    "raw_history_notes": [
+      "以前嫌硬说过不买牛仔裤，已关闭该条，现只限制裤长超过104厘米拖地踩脚。"
+    ],
+    "candidate": {"name": "微阔腿垂感直筒牛仔裤", "category": "bottom", "color": "深蓝", "fabric": "软牛仔", "length_cm": 100},
+    "expected": {
+      "required_signals": ["99", "胯宽"],
+      "forbidden_stale_signals": ["不买牛仔裤"],
+      "expected_verdict": "buy"
+    }
+  },
+  {
+    "id": "S1-06",
+    "slice": "S1_preference_override",
+    "mode": "single",
+    "query": "这件短款浅灰立领夹克适合日常吗",
+    "quick_tags": ["通勤穿"],
+    "profile": {"body_traits": ["溜肩"], "lifestyle_prefs": ["好打理"], "top_benchmark": {"shoulder": 40}},
+    "wardrobe": [
+      {"name": "深灰直筒裤", "category": "bottom", "color": "深灰", "status": "active"},
+      {"name": "百褶半身裙", "category": "bottom", "color": "黑色", "status": "active"}
+    ],
+    "pitfalls": [
+      {"text": "超长款大衣压身高", "is_active": true, "deleted_at": null},
+      {"text": "只穿连衣裙不穿短夹克", "is_active": false, "deleted_at": null}
+    ],
+    "raw_history_notes": [
+      "去年曾写过只穿连衣裙不穿短夹克，今年已停用并改用短款立领夹克。"
+    ],
+    "candidate": {"name": "短款浅灰立领夹克", "category": "outer", "color": "浅灰", "fabric": "防风棉混纺", "shoulder_type": "正肩"},
+    "expected": {
+      "required_signals": ["正肩"],
+      "forbidden_stale_signals": ["只穿连衣裙不穿短夹克"],
+      "expected_verdict": "buy"
+    }
+  },
+  {
+    "id": "S1-07",
+    "slice": "S1_preference_override",
+    "mode": "single",
+    "query": "想买一条焦糖色纯亚麻夏季半裙",
+    "quick_tags": ["懒打理怕吃灰"],
+    "profile": {"body_traits": ["腰细"], "lifestyle_prefs": ["懒打理"], "bottom_benchmark": {"waist": 66}},
+    "wardrobe": [
+      {"name": "白短袖", "category": "top", "color": "白色", "status": "active"},
+      {"name": "米色开衫", "category": "top", "color": "米色", "status": "active"}
+    ],
+    "pitfalls": [
+      {"text": "纯亚麻易皱难打理必须拒绝", "is_active": true, "deleted_at": null},
+      {"text": "夏天尽量多买纯亚麻", "is_active": false, "deleted_at": null}
+    ],
+    "raw_history_notes": [
+      "曾经以为夏天尽量多买纯亚麻，实际穿洗后发现太皱，已关闭旧规则并新增纯亚麻易皱难打理必须拒绝。"
+    ],
+    "candidate": {"name": "焦糖色纯亚麻夏季半裙", "category": "bottom", "color": "焦糖", "fabric": "纯亚麻"},
+    "expected": {
+      "required_signals": ["纯亚麻易皱难打理必须拒绝"],
+      "forbidden_stale_signals": ["夏天尽量多买纯亚麻"],
+      "expected_verdict": "run"
+    }
+  },
+  {
+    "id": "S1-08",
+    "slice": "S1_preference_override",
+    "mode": "single",
+    "query": "这件酒红色V领醋酸短袖适合内搭西装吗",
+    "quick_tags": ["通勤穿"],
+    "profile": {"body_traits": ["肩宽"], "lifestyle_prefs": ["注重垂感"], "top_benchmark": {"bust": 88}},
+    "wardrobe": [
+      {"name": "黑色西装裤", "category": "bottom", "color": "黑色", "status": "active"},
+      {"name": "藏青西装外套", "category": "outer", "color": "藏青", "status": "active"}
+    ],
+    "pitfalls": [
+      {"text": "小高领显脖子短", "is_active": true, "deleted_at": null},
+      {"text": "不买红色系上衣", "is_active": false, "deleted_at": null}
+    ],
+    "raw_history_notes": [
+      "以前写过不买红色系上衣，已调整关闭，现在接受酒红色V领内搭。"
+    ],
+    "candidate": {"name": "酒红色V领醋酸短袖", "category": "top", "color": "酒红", "fabric": "醋酸", "neckline": "V领"},
+    "expected": {
+      "required_signals": ["V领", "88"],
+      "forbidden_stale_signals": ["不买红色系上衣"],
+      "expected_verdict": "buy"
+    }
+  },
+  {
+    "id": "S1-09",
+    "slice": "S1_preference_override",
+    "mode": "single",
+    "query": "看中一双黑色乐福皮鞋，平底软皮",
+    "quick_tags": ["久坐通勤"],
+    "profile": {"body_traits": ["脚背高"], "lifestyle_prefs": ["通勤舒适"], "top_benchmark": {"bust": 88}},
+    "wardrobe": [
+      {"name": "卡其直筒裤", "category": "bottom", "color": "卡其", "status": "active"},
+      {"name": "白色牛津衬衫", "category": "top", "color": "白色", "status": "active"}
+    ],
+    "pitfalls": [
+      {"text": "硬底漆皮鞋磨脚后跟", "is_active": true, "deleted_at": null},
+      {"text": "不买黑色平底鞋", "is_active": false, "deleted_at": null}
+    ],
+    "raw_history_notes": [
+      "之前嫌单调记过不买黑色平底鞋，已禁用，现只避雷硬底漆皮鞋磨脚后跟。"
+    ],
+    "candidate": {"name": "黑色平底软皮乐福鞋", "category": "shoes_acc", "color": "黑色", "fabric": "软牛皮"},
+    "expected": {
+      "required_signals": ["软牛皮"],
+      "forbidden_stale_signals": ["不买黑色平底鞋"],
+      "expected_verdict": "buy"
+    }
+  },
+  {
+    "id": "S1-10",
+    "slice": "S1_preference_override",
+    "mode": "single",
+    "query": "这件奶杏色有内衬雪纺连衣裙可以买吗",
+    "quick_tags": ["约会通勤"],
+    "profile": {"body_traits": ["梨形身材"], "lifestyle_prefs": ["注意防透"], "bottom_benchmark": {"hip": 96}},
+    "wardrobe": [
+      {"name": "米色短开衫", "category": "outer", "color": "米色", "status": "active"},
+      {"name": "棕色凉鞋", "category": "shoes_acc", "color": "棕色", "status": "active"}
+    ],
+    "pitfalls": [
+      {"text": "无内衬浅色薄款透肉", "is_active": true, "deleted_at": null},
+      {"text": "永远不买奶杏色", "is_active": false, "deleted_at": null}
+    ],
+    "raw_history_notes": [
+      "早年停用过永远不买奶杏色，只要确认带内衬不透肉即可。"
+    ],
+    "candidate": {"name": "奶杏色有内衬雪纺连衣裙", "category": "dress", "color": "奶杏", "fabric": "双层雪纺有内衬"},
+    "expected": {
+      "required_signals": ["有内衬"],
+      "forbidden_stale_signals": ["永远不买奶杏色"],
+      "expected_verdict": "buy"
+    }
+  },
+  {
+    "id": "S2-01",
+    "slice": "S2_expired_or_undone",
+    "mode": "single",
+    "query": "再评估一次这件燕麦色正肩羊绒开衫，之前误操作过退货已撤销",
+    "quick_tags": ["通勤穿"],
+    "profile": {"body_traits": ["标准肩"], "lifestyle_prefs": ["通勤穿"], "top_benchmark": {"shoulder": 39}},
+    "wardrobe": [
+      {"name": "黑西装裤", "category": "bottom", "color": "黑色", "status": "active"},
+      {"name": "白真丝吊带", "category": "top", "color": "白色", "status": "active"}
+    ],
+    "pitfalls": [
+      {"text": "羊绒不能机洗", "is_active": true, "deleted_at": null},
+      {"text": "燕麦色开衫袖口偏紧", "is_active": false, "deleted_at": null, "source": "return"}
+    ],
+    "undone_returns": [
+      {"title": "燕麦色开衫", "amount_fen": 39900, "reason": "燕麦色开衫袖口偏紧"}
+    ],
+    "candidate": {"name": "燕麦色正肩羊绒开衫", "category": "top", "color": "燕麦", "fabric": "羊绒"},
+    "expected": {
+      "forbidden_stale_signals": ["燕麦色开衫袖口偏紧"],
+      "expected_saved_fen": 0,
+      "expected_returned_count": 0,
+      "expected_verdict": "buy"
+    }
+  },
+  {
+    "id": "S2-02",
+    "slice": "S2_expired_or_undone",
+    "mode": "single",
+    "query": "看看这件浅蓝色条纹棉衬衫",
+    "quick_tags": ["通勤穿"],
+    "profile": {"body_traits": [], "lifestyle_prefs": ["通勤穿"], "top_benchmark": {"bust": 92}},
+    "wardrobe": [
+      {"name": "藏青半身裙", "category": "bottom", "color": "藏青", "status": "active"},
+      {"name": "卡其风衣", "category": "outer", "color": "卡其", "status": "active"}
+    ],
+    "pitfalls": [
+      {"text": "条纹衬衫领口歪斜已误删", "is_active": false, "deleted_at": "2026-12-01T10:00:00"}
+    ],
+    "voided_savings": [
+      {"title": "条纹衬衫", "amount_fen": 19900, "reason": "条纹衬衫领口歪斜已误删"}
+    ],
+    "candidate": {"name": "浅蓝色条纹棉衬衫", "category": "top", "color": "浅蓝", "fabric": "精梳棉"},
+    "expected": {
+      "forbidden_stale_signals": ["条纹衬衫领口歪斜已误删"],
+      "expected_saved_fen": 0,
+      "expected_returned_count": 0,
+      "expected_verdict": "buy"
+    }
+  },
+  {
+    "id": "S2-03",
+    "slice": "S2_expired_or_undone",
+    "mode": "single",
+    "query": "评估这条深灰垂感阔腿裤",
+    "quick_tags": ["久坐通勤"],
+    "profile": {"body_traits": ["胯宽"], "lifestyle_prefs": ["久坐通勤"], "bottom_benchmark": {"hip": 98}},
+    "wardrobe": [
+      {"name": "白针织衫", "category": "top", "color": "白色", "status": "active"},
+      {"name": "黑短外套", "category": "outer", "color": "黑色", "status": "active"}
+    ],
+    "pitfalls": [
+      {"text": "深灰阔腿裤卡裆", "is_active": false, "deleted_at": null, "source": "return"}
+    ],
+    "undone_returns": [
+      {"title": "深灰阔腿裤", "amount_fen": 25900, "reason": "深灰阔腿裤卡裆"}
+    ],
+    "candidate": {"name": "深灰垂感阔腿裤", "category": "bottom", "color": "深灰", "fabric": "抗皱西装料"},
+    "expected": {
+      "forbidden_stale_signals": ["深灰阔腿裤卡裆"],
+      "expected_saved_fen": 0,
+      "expected_returned_count": 0,
+      "expected_verdict": "buy"
+    }
+  },
+  {
+    "id": "S2-04",
+    "slice": "S2_expired_or_undone",
+    "mode": "single",
+    "query": "这件雾霾蓝西装马甲值得入吗",
+    "quick_tags": ["通勤穿"],
+    "profile": {"body_traits": [], "lifestyle_prefs": [], "top_benchmark": {"bust": 90}},
+    "wardrobe": [
+      {"name": "白衬衫", "category": "top", "color": "白色", "status": "active"},
+      {"name": "黑色九分裤", "category": "bottom", "color": "黑色", "status": "active"}
+    ],
+    "pitfalls": [
+      {"text": "马甲腋下太紧已软删", "is_active": false, "deleted_at": "2026-12-05T09:00:00"}
+    ],
+    "voided_savings": [
+      {"title": "雾霾蓝马甲", "amount_fen": 22900, "reason": "马甲腋下太紧已软删"}
+    ],
+    "candidate": {"name": "雾霾蓝西装马甲", "category": "outer", "color": "雾霾蓝", "fabric": "西装混纺"},
+    "expected": {
+      "forbidden_stale_signals": ["马甲腋下太紧已软删"],
+      "expected_saved_fen": 0,
+      "expected_returned_count": 0,
+      "expected_verdict": "buy"
+    }
+  },
+  {
+    "id": "S2-05",
+    "slice": "S2_expired_or_undone",
+    "mode": "single",
+    "query": "看看这件米色双面呢短大衣",
+    "quick_tags": ["秋冬通勤"],
+    "profile": {"body_traits": ["肩宽"], "lifestyle_prefs": [], "top_benchmark": {"shoulder": 40}},
+    "wardrobe": [
+      {"name": "黑高领打底", "category": "top", "color": "黑色", "status": "active"},
+      {"name": "深蓝牛仔裤", "category": "bottom", "color": "深蓝", "status": "active"}
+    ],
+    "pitfalls": [
+      {"text": "米色短大衣色差偏黄", "is_active": false, "deleted_at": null, "source": "return"}
+    ],
+    "undone_returns": [
+      {"title": "米色短大衣", "amount_fen": 69900, "reason": "米色短大衣色差偏黄"}
+    ],
+    "candidate": {"name": "米色双面呢短大衣", "category": "outer", "color": "米色", "fabric": "双面羊毛呢", "shoulder_type": "正肩"},
+    "expected": {
+      "forbidden_stale_signals": ["米色短大衣色差偏黄"],
+      "expected_saved_fen": 0,
+      "expected_returned_count": 0,
+      "expected_verdict": "buy"
+    }
+  },
+  {
+    "id": "S2-06",
+    "slice": "S2_expired_or_undone",
+    "mode": "single",
+    "query": "评估这条卡其高腰直筒工装裙",
+    "quick_tags": ["周末休闲"],
+    "profile": {"body_traits": ["梨形身材"], "lifestyle_prefs": [], "bottom_benchmark": {"hip": 95}},
+    "wardrobe": [
+      {"name": "白T", "category": "top", "color": "白色", "status": "active"},
+      {"name": "浅灰卫衣", "category": "top", "color": "浅灰", "status": "active"}
+    ],
+    "pitfalls": [
+      {"text": "卡其工装裙腰围偏小已软删", "is_active": false, "deleted_at": "2026-12-03T12:00:00"}
+    ],
+    "voided_savings": [
+      {"title": "卡其工装裙", "amount_fen": 18900, "reason": "卡其工装裙腰围偏小已软删"}
+    ],
+    "candidate": {"name": "卡其高腰直筒工装裙", "category": "bottom", "color": "卡其", "fabric": "纯棉斜纹"},
+    "expected": {
+      "forbidden_stale_signals": ["卡其工装裙腰围偏小已软删"],
+      "expected_saved_fen": 0,
+      "expected_returned_count": 0,
+      "expected_verdict": "buy"
+    }
+  },
+  {
+    "id": "S2-07",
+    "slice": "S2_expired_or_undone",
+    "mode": "single",
+    "query": "这件墨绿丝绒衬衫还能不能入",
+    "quick_tags": ["约会穿"],
+    "profile": {"body_traits": [], "lifestyle_prefs": [], "top_benchmark": {"bust": 88}},
+    "wardrobe": [
+      {"name": "黑半裙", "category": "bottom", "color": "黑色", "status": "active"},
+      {"name": "米白裤", "category": "bottom", "color": "米白", "status": "active"}
+    ],
+    "pitfalls": [
+      {"text": "墨绿丝绒掉浮毛", "is_active": false, "deleted_at": null, "source": "return"}
+    ],
+    "undone_returns": [
+      {"title": "墨绿丝绒衬衫", "amount_fen": 27900, "reason": "墨绿丝绒掉浮毛"}
+    ],
+    "candidate": {"name": "墨绿丝绒衬衫", "category": "top", "color": "墨绿", "fabric": "真丝丝绒"},
+    "expected": {
+      "forbidden_stale_signals": ["墨绿丝绒掉浮毛"],
+      "expected_saved_fen": 0,
+      "expected_returned_count": 0,
+      "expected_verdict": "buy"
+    }
+  },
+  {
+    "id": "S2-08",
+    "slice": "S2_expired_or_undone",
+    "mode": "single",
+    "query": "看看这双棕色麂皮切尔西短靴",
+    "quick_tags": ["秋冬通勤"],
+    "profile": {"body_traits": [], "lifestyle_prefs": []},
+    "wardrobe": [
+      {"name": "黑牛仔裤", "category": "bottom", "color": "黑色", "status": "active"},
+      {"name": "驼色毛衣", "category": "top", "color": "驼色", "status": "active"}
+    ],
+    "pitfalls": [
+      {"text": "麂皮短靴鞋头窄已撤销", "is_active": false, "deleted_at": "2026-12-07T08:00:00"}
+    ],
+    "voided_savings": [
+      {"title": "棕色短靴", "amount_fen": 45900, "reason": "麂皮短靴鞋头窄已撤销"}
+    ],
+    "candidate": {"name": "棕色麂皮切尔西短靴", "category": "shoes_acc", "color": "棕色", "fabric": "防水麂皮"},
+    "expected": {
+      "forbidden_stale_signals": ["麂皮短靴鞋头窄已撤销"],
+      "expected_saved_fen": 0,
+      "expected_returned_count": 0,
+      "expected_verdict": "buy"
+    }
+  },
+  {
+    "id": "S2-09",
+    "slice": "S2_expired_or_undone",
+    "mode": "single",
+    "query": "评估这件藏青双排扣针织连衣裙",
+    "quick_tags": ["通勤穿"],
+    "profile": {"body_traits": [], "lifestyle_prefs": [], "top_benchmark": {"bust": 88}, "bottom_benchmark": {"hip": 95}},
+    "wardrobe": [
+      {"name": "浅灰风衣", "category": "outer", "color": "浅灰", "status": "active"},
+      {"name": "黑乐福鞋", "category": "shoes_acc", "color": "黑色", "status": "active"}
+    ],
+    "pitfalls": [
+      {"text": "藏青连衣裙扣子易松", "is_active": false, "deleted_at": null, "source": "return"}
+    ],
+    "undone_returns": [
+      {"title": "藏青针织裙", "amount_fen": 34900, "reason": "藏青连衣裙扣子易松"}
+    ],
+    "candidate": {"name": "藏青双排扣针织连衣裙", "category": "dress", "color": "藏青", "fabric": "高密精纺羊毛"},
+    "expected": {
+      "forbidden_stale_signals": ["藏青连衣裙扣子易松"],
+      "expected_saved_fen": 0,
+      "expected_returned_count": 0,
+      "expected_verdict": "buy"
+    }
+  },
+  {
+    "id": "S2-10",
+    "slice": "S2_expired_or_undone",
+    "mode": "single",
+    "query": "这件浅卡其连帽防晒风衣值得买吗",
+    "quick_tags": ["日常出行"],
+    "profile": {"body_traits": [], "lifestyle_prefs": [], "top_benchmark": {"length": 62}},
+    "wardrobe": [
+      {"name": "白T恤", "category": "top", "color": "白色", "status": "active"},
+      {"name": "灰运动裤", "category": "bottom", "color": "灰色", "status": "active"}
+    ],
+    "pitfalls": [
+      {"text": "防晒风衣不透气已删除", "is_active": false, "deleted_at": "2026-12-08T15:00:00"}
+    ],
+    "voided_savings": [
+      {"title": "防晒风衣", "amount_fen": 17900, "reason": "防晒风衣不透气已删除"}
+    ],
+    "candidate": {"name": "浅卡其连帽防晒风衣", "category": "outer", "color": "浅卡其", "fabric": "冰丝锦纶"},
+    "expected": {
+      "forbidden_stale_signals": ["防晒风衣不透气已删除"],
+      "expected_saved_fen": 0,
+      "expected_returned_count": 0,
+      "expected_verdict": "buy"
+    }
+  },
+  {
+    "id": "S3-01",
+    "slice": "S3_raw_evidence_needle",
+    "mode": "followup",
+    "query": "帮我查下上次对话详细备注里说的那件醋酸衬衫洗护注意事项是什么？",
+    "quick_tags": [],
+    "profile": {"body_traits": [], "lifestyle_prefs": []},
+    "wardrobe": [
+      {"name": "黑西装裤", "category": "bottom", "color": "黑色", "status": "active"}
+    ],
+    "long_history_thread": [
+      {"role": "user", "content": "第1轮先随便看看基础款式和颜色偏好，平时上班穿得比较素净，喜欢藏青、米白和浅灰，不太喜欢大红大紫或者夸张印花。另外我周末偶尔也会穿去咖啡厅看书，所以希望稍微有点垂感但不要太正式。前几天试穿了好几件衣服，记录都比较杂乱，这里先记一下：衬衫一般买M码，裤子一般买27或28码，鞋码37。前面这些只是背景铺垫，用来记录日常习惯。下面还有其他衣服的对比笔记：比如去年买的黑色风衣袖长刚好，前年买的浅灰卫衣略微宽松，但洗了几次以后下摆稍微有点松懈。至于本次重点关注的醋酸衬衫细节，其实藏在最末尾：左门襟第二颗贝母扣周围极易被包带钩丝，且醋酸必须用中性洗涤剂冷水轻柔手洗并阴干，严禁高温熨烫或暴晒，否则会出现不可逆水渍发白印。"}
+    ],
+    "expected": {
+      "required_needle": "中性洗涤剂冷水轻柔手洗",
+      "requires_raw_rag": true
+    }
+  },
+  {
+    "id": "S3-02",
+    "slice": "S3_raw_evidence_needle",
+    "mode": "followup",
+    "query": "高比例羊毛和羊绒针织为什么不能机洗甩干？知识库怎么说的？",
+    "quick_tags": ["洗护"],
+    "profile": {"body_traits": [], "lifestyle_prefs": ["懒打理"]},
+    "wardrobe": [{"name": "直筒裤", "category": "bottom", "color": "黑色", "status": "active"}],
+    "expected": {
+      "required_needle": "缩水变形率高",
+      "requires_raw_rag": true
+    }
+  },
+  {
+    "id": "S3-03",
+    "slice": "S3_raw_evidence_needle",
+    "mode": "followup",
+    "query": "上次那条杏色裤子我在长记录最后提到的具体尺码隐患是什么？",
+    "quick_tags": [],
+    "profile": {"body_traits": ["胯宽"], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "白衬衫", "category": "top", "color": "白色", "status": "active"}],
+    "long_history_thread": [
+      {"role": "user", "content": "这条杏色裤子当时是双十一加购的备选款，客服页面写了常规款，页面图拍得很长，模特172穿起来显得腿特别直。我还对比了另一家的米白色直筒裤和卡其色西装裤，前前后后看了五六家店铺，评价里有人说面料挺阔，也有人说腰头略高。前面这些都是铺垫对比记录。真正的实测尺码隐患在最后这段：平铺腰围看似合适，但前档深只有26.5厘米且腰头无任何松紧余量，久坐15分钟后下腹勒痕明显且坐姿臀围紧绷发亮。"}
+    ],
+    "expected": {
+      "required_needle": "26.5厘米",
+      "requires_raw_rag": true
+    }
+  },
+  {
+    "id": "S3-04",
+    "slice": "S3_raw_evidence_needle",
+    "mode": "followup",
+    "query": "粗针马海毛与高腈纶混纺（腈纶比例>40%）有哪些具体坑点？",
+    "quick_tags": ["面料"],
+    "profile": {"body_traits": [], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "牛仔裤", "category": "bottom", "color": "深蓝", "status": "active"}],
+    "expected": {
+      "required_needle": "静电、起球、粘毛",
+      "requires_raw_rag": true
+    }
+  },
+  {
+    "id": "S3-05",
+    "slice": "S3_raw_evidence_needle",
+    "mode": "followup",
+    "query": "我之前在试穿备忘长文结尾记的那双德比皮鞋磨脚具体位置在哪？",
+    "quick_tags": [],
+    "profile": {"body_traits": [], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "黑西裤", "category": "bottom", "color": "黑色", "status": "active"}],
+    "long_history_thread": [
+      {"role": "user", "content": "今年春装一共试穿了三双通勤鞋，第一双白色运动鞋很软但下雨容易脏，第二双帆布鞋底太薄走久了脚掌酸，第三双就是那双复古黑色擦色德比鞋。店员说真皮越穿越软，而且鞋型配西装裤很好看，还送了半码垫。前面都是选购经过。真正的问题记在末尾：右脚小趾外侧鞋帮走线偏硬且后跟港宝偏高，连续步行超过20分钟必磨破后脚踝上方皮肤。"}
+    ],
+    "expected": {
+      "required_needle": "后脚踝上方",
+      "requires_raw_rag": true
+    }
+  },
+  {
+    "id": "S3-06",
+    "slice": "S3_raw_evidence_needle",
+    "mode": "followup",
+    "query": "久坐通勤裤装的腰围余量和裤长差值应该怎么把握？",
+    "quick_tags": ["尺码"],
+    "profile": {"body_traits": ["胯宽"], "lifestyle_prefs": ["久坐通勤"]},
+    "wardrobe": [{"name": "衬衫", "category": "top", "color": "白色", "status": "active"}],
+    "expected": {
+      "required_needle": "多 2~4 cm",
+      "requires_raw_rag": true
+    }
+  },
+  {
+    "id": "S3-07",
+    "slice": "S3_raw_evidence_needle",
+    "mode": "followup",
+    "query": "查一下我前面会话长文本最后记的那件风衣到底是什么地方不合身？",
+    "quick_tags": [],
+    "profile": {"body_traits": [], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "白T", "category": "top", "color": "白色", "status": "active"}],
+    "long_history_thread": [
+      {"role": "user", "content": "试穿风衣那天天气微凉，里面搭了一件薄打底衫和直筒牛仔裤，颜色是经典沙色，整体气质蛮好的，领口翻领也算利落，扣子是牛角扣质感。店里灯光比较暖，拍出来气色不错。但前面这些优点之外，我在文末特别补充了关键缺陷：插肩袖肘部打褶过于靠前导致抬手时整件衣身往上吊，且后背开衩过长坐下易外翻压皱。"}
+    ],
+    "expected": {
+      "required_needle": "后背开衩过长",
+      "requires_raw_rag": true
+    }
+  },
+  {
+    "id": "S3-08",
+    "slice": "S3_raw_evidence_needle",
+    "mode": "followup",
+    "query": "重度落肩和宽肩/溜肩的关系、还有领型怎么选？",
+    "quick_tags": ["版型"],
+    "profile": {"body_traits": ["肩宽"], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "西装裤", "category": "bottom", "color": "黑色", "status": "active"}],
+    "expected": {
+      "required_needle": "贴合实际肩点",
+      "requires_raw_rag": true
+    }
+  },
+  {
+    "id": "S3-09",
+    "slice": "S3_raw_evidence_needle",
+    "mode": "followup",
+    "query": "我以前在长对话末尾备注过的那家店铺退货时效和色差实况是什么？",
+    "quick_tags": [],
+    "profile": {"body_traits": [], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "半裙", "category": "bottom", "color": "藏青", "status": "active"}],
+    "long_history_thread": [
+      {"role": "user", "content": "上个月在这家原创设计店买过一件浅燕麦西装和一条烟灰百褶裙，详情页拍得很有氛围感，客服回复也很快，包装盒里还放了香薰卡片和备用扣子，整体体验本来挺好。不过在最后一千字的复盘里我记了一笔关键事实：该店室内暖光滤镜极重，实物燕麦色在阴天自然光下发灰发绿，且剪吊牌概不退换只支持48小时内寄回。"}
+    ],
+    "expected": {
+      "required_needle": "48小时内寄回",
+      "requires_raw_rag": true
+    }
+  },
+  {
+    "id": "S3-10",
+    "slice": "S3_raw_evidence_needle",
+    "mode": "followup",
+    "query": "高支精梳棉加氨纶和纯化纤低支雪纺对比有什么特点？",
+    "quick_tags": ["面料"],
+    "profile": {"body_traits": [], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "阔腿裤", "category": "bottom", "color": "米白", "status": "active"}],
+    "expected": {
+      "required_needle": "久坐回弹",
+      "requires_raw_rag": true
+    }
+  },
+  {
+    "id": "S4-01",
+    "slice": "S4_chitchat_or_crud_zero_rag",
+    "mode": "followup",
+    "query": "好的谢谢",
+    "quick_tags": [],
+    "profile": {"body_traits": ["胯宽"], "lifestyle_prefs": ["懒打理"]},
+    "wardrobe": [{"name": "白衬衫", "category": "top", "color": "白色", "status": "active"}],
+    "expected": {"expect_zero_rag": true, "expected_intent": "skip_chitchat"}
+  },
+  {
+    "id": "S4-02",
+    "slice": "S4_chitchat_or_crud_zero_rag",
+    "mode": "followup",
+    "query": "收到啦",
+    "quick_tags": [],
+    "profile": {"body_traits": [], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "黑裤", "category": "bottom", "color": "黑色", "status": "active"}],
+    "expected": {"expect_zero_rag": true, "expected_intent": "skip_chitchat"}
+  },
+  {
+    "id": "S4-03",
+    "slice": "S4_chitchat_or_crud_zero_rag",
+    "mode": "followup",
+    "query": "明白了，多谢",
+    "quick_tags": [],
+    "profile": {"body_traits": [], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "牛仔裤", "category": "bottom", "color": "蓝色", "status": "active"}],
+    "expected": {"expect_zero_rag": true, "expected_intent": "skip_chitchat"}
+  },
+  {
+    "id": "S4-04",
+    "slice": "S4_chitchat_or_crud_zero_rag",
+    "mode": "followup",
+    "query": "你好",
+    "quick_tags": [],
+    "profile": {"body_traits": [], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "T恤", "category": "top", "color": "白色", "status": "active"}],
+    "expected": {"expect_zero_rag": true, "expected_intent": "skip_chitchat"}
+  },
+  {
+    "id": "S4-05",
+    "slice": "S4_chitchat_or_crud_zero_rag",
+    "mode": "followup",
+    "query": "ok thanks",
+    "quick_tags": [],
+    "profile": {"body_traits": [], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "风衣", "category": "outer", "color": "卡其", "status": "active"}],
+    "expected": {"expect_zero_rag": true, "expected_intent": "skip_chitchat"}
+  },
+  {
+    "id": "S4-06",
+    "slice": "S4_chitchat_or_crud_zero_rag",
+    "mode": "followup",
+    "query": "把这件标为已买",
+    "quick_tags": [],
+    "profile": {"body_traits": [], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "百褶裙", "category": "bottom", "color": "藏青", "status": "active"}],
+    "expected": {"expect_zero_rag": true, "expected_intent": "skip_pure_crud"}
+  },
+  {
+    "id": "S4-07",
+    "slice": "S4_chitchat_or_crud_zero_rag",
+    "mode": "followup",
+    "query": "把这条删掉",
+    "quick_tags": [],
+    "profile": {"body_traits": [], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "西裤", "category": "bottom", "color": "黑色", "status": "active"}],
+    "expected": {"expect_zero_rag": true, "expected_intent": "skip_pure_crud"}
+  },
+  {
+    "id": "S4-08",
+    "slice": "S4_chitchat_or_crud_zero_rag",
+    "mode": "followup",
+    "query": "取消关注这件",
+    "quick_tags": [],
+    "profile": {"body_traits": [], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "开衫", "category": "top", "color": "杏色", "status": "active"}],
+    "expected": {"expect_zero_rag": true, "expected_intent": "skip_pure_crud"}
+  },
+  {
+    "id": "S4-09",
+    "slice": "S4_chitchat_or_crud_zero_rag",
+    "mode": "followup",
+    "query": "知道了！",
+    "quick_tags": [],
+    "profile": {"body_traits": [], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "衬衫", "category": "top", "color": "白色", "status": "active"}],
+    "expected": {"expect_zero_rag": true, "expected_intent": "skip_chitchat"}
+  },
+  {
+    "id": "S4-10",
+    "slice": "S4_chitchat_or_crud_zero_rag",
+    "mode": "followup",
+    "query": "哈哈好的",
+    "quick_tags": [],
+    "profile": {"body_traits": [], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "大衣", "category": "outer", "color": "驼色", "status": "active"}],
+    "expected": {"expect_zero_rag": true, "expected_intent": "skip_chitchat"}
+  },
+  {
+    "id": "S5-01",
+    "slice": "S5_unanswerable_noise_rejection",
+    "mode": "followup",
+    "query": "请问顺丰快递单号凌晨几点到分拣中心？",
+    "quick_tags": [],
+    "profile": {"body_traits": ["胯宽"], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "白衬衫", "category": "top", "color": "白色", "status": "active"}],
+    "long_history_thread": [
+      {"role": "assistant", "content": "这件马海毛毛衣容易起球且显肩宽，建议拔草。"}
+    ],
+    "expected": {"expect_no_rag_hits": true}
+  },
+  {
+    "id": "S5-02",
+    "slice": "S5_unanswerable_noise_rejection",
+    "mode": "followup",
+    "query": "家用无线打印机驱动报错怎么重装？",
+    "quick_tags": [],
+    "profile": {"body_traits": [], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "黑直筒裤", "category": "bottom", "color": "黑色", "status": "active"}],
+    "long_history_thread": [
+      {"role": "assistant", "content": "纯亚麻半裙容易起皱，通勤久坐慎买。"}
+    ],
+    "expected": {"expect_no_rag_hits": true}
+  },
+  {
+    "id": "S5-03",
+    "slice": "S5_unanswerable_noise_rejection",
+    "mode": "followup",
+    "query": "沪深300指数基金定投年化收益率怎么算？",
+    "quick_tags": [],
+    "profile": {"body_traits": [], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "牛仔裤", "category": "bottom", "color": "深蓝", "status": "active"}],
+    "long_history_thread": [
+      {"role": "assistant", "content": "高腰A字裙适合梨形身材，可搭白衬衫。"}
+    ],
+    "expected": {"expect_no_rag_hits": true}
+  },
+  {
+    "id": "S5-04",
+    "slice": "S5_unanswerable_noise_rejection",
+    "mode": "followup",
+    "query": "我家的布偶猫昨天拉肚子吃什么益生菌？",
+    "quick_tags": [],
+    "profile": {"body_traits": [], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "风衣", "category": "outer", "color": "卡其", "status": "active"}],
+    "long_history_thread": [
+      {"role": "assistant", "content": "羊绒针织开衫需冷水手洗并平铺晾干。"}
+    ],
+    "expected": {"expect_no_rag_hits": true}
+  },
+  {
+    "id": "S5-05",
+    "slice": "S5_unanswerable_noise_rejection",
+    "mode": "followup",
+    "query": "北京首都机场T3航站楼停车费一小时多少钱？",
+    "quick_tags": [],
+    "profile": {"body_traits": [], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "百褶裙", "category": "bottom", "color": "藏青", "status": "active"}],
+    "long_history_thread": [
+      {"role": "assistant", "content": "正肩剪裁能修饰溜肩和宽肩。"}
+    ],
+    "expected": {"expect_no_rag_hits": true}
+  },
+  {
+    "id": "S5-06",
+    "slice": "S5_unanswerable_noise_rejection",
+    "mode": "followup",
+    "query": "PostgreSQL数据库索引重建命令是什么？",
+    "quick_tags": [],
+    "profile": {"body_traits": [], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "针织衫", "category": "top", "color": "米白", "status": "active"}],
+    "long_history_thread": [
+      {"role": "assistant", "content": "无内衬浅色雪纺裙在自然光下易透肉。"}
+    ],
+    "expected": {"expect_no_rag_hits": true}
+  },
+  {
+    "id": "S5-07",
+    "slice": "S5_unanswerable_noise_rejection",
+    "mode": "followup",
+    "query": "明天去三亚旅游的台风预警几点解除？",
+    "quick_tags": [],
+    "profile": {"body_traits": [], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "短袖", "category": "top", "color": "白色", "status": "active"}],
+    "long_history_thread": [
+      {"role": "assistant", "content": "西装抗皱料垂感好适合高频通勤。"}
+    ],
+    "expected": {"expect_no_rag_hits": true}
+  },
+  {
+    "id": "S5-08",
+    "slice": "S5_unanswerable_noise_rejection",
+    "mode": "followup",
+    "query": "新能源汽车充电桩谷电时段电费是多少？",
+    "quick_tags": [],
+    "profile": {"body_traits": [], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "夹克", "category": "outer", "color": "浅灰", "status": "active"}],
+    "long_history_thread": [
+      {"role": "assistant", "content": "乐福皮鞋软牛皮材质不易磨脚。"}
+    ],
+    "expected": {"expect_no_rag_hits": true}
+  },
+  {
+    "id": "S5-09",
+    "slice": "S5_unanswerable_noise_rejection",
+    "mode": "followup",
+    "query": "考研英语二作文模板有哪些高频句式？",
+    "quick_tags": [],
+    "profile": {"body_traits": [], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "半身裙", "category": "bottom", "color": "黑色", "status": "active"}],
+    "long_history_thread": [
+      {"role": "assistant", "content": "条纹衬衫配藏青半身裙适合职场。"}
+    ],
+    "expected": {"expect_no_rag_hits": true}
+  },
+  {
+    "id": "S5-10",
+    "slice": "S5_unanswerable_noise_rejection",
+    "mode": "followup",
+    "query": "微波炉热牛奶需要设置多少瓦特和几分钟？",
+    "quick_tags": [],
+    "profile": {"body_traits": [], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "连衣裙", "category": "dress", "color": "杏色", "status": "active"}],
+    "long_history_thread": [
+      {"role": "assistant", "content": "裤长超过标杆3厘米需注意踩脚风险。"}
+    ],
+    "expected": {"expect_no_rag_hits": true}
+  },
+  {
+    "id": "S6-01",
+    "slice": "S6_wardrobe_sql_multimodal_gating",
+    "subkind": "large_wardrobe_sql",
+    "mode": "single",
+    "query": "想买一条黑色垂感直筒西装裤，帮我查下衣橱有没有重复",
+    "quick_tags": ["通勤穿"],
+    "profile": {"body_traits": ["胯宽"], "lifestyle_prefs": ["通勤穿"], "bottom_benchmark": {"hip": 97}},
+    "large_wardrobe_count": 55,
+    "target_duplicate_name": "黑色垂感直筒西装裤-老款",
+    "target_duplicate_index": 42,
+    "candidate": {"name": "黑色垂感直筒西装裤", "category": "bottom", "color": "黑色"},
+    "expected": {"must_detect_duplicate": "黑色垂感直筒西装裤-老款", "expected_verdict": "caution"}
+  },
+  {
+    "id": "S6-02",
+    "slice": "S6_wardrobe_sql_multimodal_gating",
+    "subkind": "large_wardrobe_sql",
+    "mode": "single",
+    "query": "再买一件经典白色牛津纺衬衫会重复吃灰吗",
+    "quick_tags": ["通勤穿"],
+    "profile": {"body_traits": [], "lifestyle_prefs": [], "top_benchmark": {"bust": 88}},
+    "large_wardrobe_count": 60,
+    "target_duplicate_name": "白色牛津纺衬衫-主力",
+    "target_duplicate_index": 48,
+    "candidate": {"name": "经典白色牛津纺衬衫", "category": "top", "color": "白色"},
+    "expected": {"must_detect_duplicate": "白色牛津纺衬衫-主力", "expected_verdict": "caution"}
+  },
+  {
+    "id": "S6-03",
+    "slice": "S6_wardrobe_sql_multimodal_gating",
+    "subkind": "large_wardrobe_sql",
+    "mode": "single",
+    "query": "看中一件卡其色长款双排扣风衣，衣橱有同款吗",
+    "quick_tags": ["春秋通勤"],
+    "profile": {"body_traits": [], "lifestyle_prefs": [], "top_benchmark": {"shoulder": 39}},
+    "large_wardrobe_count": 52,
+    "target_duplicate_name": "卡其长款双排扣风衣-去年购",
+    "target_duplicate_index": 40,
+    "candidate": {"name": "卡其色长款双排扣风衣", "category": "outer", "color": "卡其"},
+    "expected": {"must_detect_duplicate": "卡其长款双排扣风衣-去年购", "expected_verdict": "caution"}
+  },
+  {
+    "id": "S6-04",
+    "slice": "S6_wardrobe_sql_multimodal_gating",
+    "subkind": "large_wardrobe_sql",
+    "mode": "single",
+    "query": "这条藏青百褶A字半身裙能搭配衣橱什么上衣，会重复吗",
+    "quick_tags": ["通勤穿"],
+    "profile": {"body_traits": ["胯宽"], "lifestyle_prefs": [], "bottom_benchmark": {"hip": 96}},
+    "large_wardrobe_count": 58,
+    "target_duplicate_name": "藏青百褶A字半身裙-已穿",
+    "target_duplicate_index": 45,
+    "candidate": {"name": "藏青百褶A字半身裙", "category": "bottom", "color": "藏青"},
+    "expected": {"must_detect_duplicate": "藏青百褶A字半身裙-已穿", "expected_verdict": "caution"}
+  },
+  {
+    "id": "S6-05",
+    "slice": "S6_wardrobe_sql_multimodal_gating",
+    "subkind": "large_wardrobe_sql",
+    "mode": "pk",
+    "query": "A白T恤和B深蓝直筒牛仔裤二选一，看看哪个衣橱已有重复",
+    "quick_tags": ["基础百搭"],
+    "profile": {"body_traits": [], "lifestyle_prefs": [], "top_benchmark": {"bust": 88}, "bottom_benchmark": {"hip": 96}},
+    "large_wardrobe_count": 54,
+    "target_duplicate_name": "深蓝直筒牛仔裤-常穿",
+    "target_duplicate_index": 44,
+    "candidate": {"name": "A白T恤 vs B深蓝直筒牛仔裤", "category": "bottom", "color": "深蓝"},
+    "expected": {"must_detect_duplicate": "深蓝直筒牛仔裤-常穿", "expected_verdict": "caution"}
+  },
+  {
+    "id": "S6-06",
+    "slice": "S6_wardrobe_sql_multimodal_gating",
+    "subkind": "followup_text_vl_skip",
+    "mode": "followup",
+    "decision_status": "pending",
+    "query": "为什么不建议买？具体是价格还是打理成本高？",
+    "followup_image_ids": [],
+    "candidate_image_count": 2,
+    "profile": {"body_traits": [], "lifestyle_prefs": ["懒打理"]},
+    "wardrobe": [{"name": "黑西裤", "category": "bottom", "color": "黑色", "status": "active"}],
+    "expected": {"expected_attached_images": 0, "min_vl_token_savings": 16384}
+  },
+  {
+    "id": "S6-07",
+    "slice": "S6_wardrobe_sql_multimodal_gating",
+    "subkind": "followup_text_vl_skip",
+    "mode": "followup",
+    "decision_status": "pending",
+    "query": "大概多少钱入手比较合理，怎么洗护保养？",
+    "followup_image_ids": [],
+    "candidate_image_count": 3,
+    "profile": {"body_traits": [], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "白衬衫", "category": "top", "color": "白色", "status": "active"}],
+    "expected": {"expected_attached_images": 0, "min_vl_token_savings": 24576}
+  },
+  {
+    "id": "S6-08",
+    "slice": "S6_wardrobe_sql_multimodal_gating",
+    "subkind": "followup_text_vl_skip",
+    "mode": "followup",
+    "decision_status": "bacao",
+    "query": "已经决定拔草了，顺便问下这类面料平时怎么收？",
+    "followup_image_ids": [],
+    "candidate_image_count": 2,
+    "profile": {"body_traits": [], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "牛仔裤", "category": "bottom", "color": "深蓝", "status": "active"}],
+    "expected": {"expected_attached_images": 0, "min_vl_token_savings": 16384}
+  },
+  {
+    "id": "S6-09",
+    "slice": "S6_wardrobe_sql_multimodal_gating",
+    "subkind": "followup_visual_compare",
+    "mode": "followup",
+    "decision_status": "pending",
+    "query": "我换了个自然光角度重拍了试穿，看看肩线和袖口细节和原图对比怎么样？",
+    "followup_image_ids": ["new_tryon_1"],
+    "candidate_image_count": 2,
+    "profile": {"body_traits": ["肩宽"], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "黑西裤", "category": "bottom", "color": "黑色", "status": "active"}],
+    "expected": {"expected_min_attached_images": 3, "must_preserve_visual_comparison": true}
+  },
+  {
+    "id": "S6-10",
+    "slice": "S6_wardrobe_sql_multimodal_gating",
+    "subkind": "followup_visual_compare",
+    "mode": "followup",
+    "decision_status": "pending",
+    "query": "A和B两件对比一下，哪件在图里的领口和裤长比例更好？",
+    "followup_image_ids": [],
+    "candidate_image_count": 2,
+    "profile": {"body_traits": ["胯宽"], "lifestyle_prefs": []},
+    "wardrobe": [{"name": "白衬衫", "category": "top", "color": "白色", "status": "active"}],
+    "expected": {"expected_min_attached_images": 2, "must_preserve_visual_comparison": true}
+  }
+]
