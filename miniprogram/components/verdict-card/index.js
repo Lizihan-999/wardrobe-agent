@@ -13,7 +13,7 @@ Component({
     badge: null,
     oneLiner: '',
     priceText: '',
-    dust: 0,
+    risk: '',
     radar: [],
     sizeAdvice: null,
     hasSize: false,
@@ -38,7 +38,7 @@ Component({
   methods: {
     decorate(card) {
       if (!card) {
-        this.setData({ badge: null, oneLiner: '', priceText: '', dust: 0, radar: [], sizeAdvice: null, hasSize: false, missing: [], match: null, pk: null, pitfalls: [] });
+        this.setData({ badge: null, oneLiner: '', priceText: '', risk: '', radar: [], sizeAdvice: null, hasSize: false, missing: [], match: null, pk: null, pitfalls: [] });
         return;
       }
       const badge = VERDICT_BADGE[card.verdict] || { label: card.verdict || '未知', tone: 'amber' };
@@ -86,7 +86,9 @@ Component({
         badge,
         oneLiner: card.one_liner || '',
         priceText: fenToYuan(card.detected_price_fen),
-        dust: Math.max(0, Math.min(100, Number(card.dust_prob) || 0)),
+        risk: card.evidence_quality === 'low' ? '证据不足' :
+          (RISK_LABEL[card.dust_risk] || (card.dust_prob == null ? '暂无法评估' :
+            (card.dust_prob >= 70 ? '高' : (card.dust_prob >= 35 ? '中' : '低')))),
         radar,
         sizeAdvice,
         hasSize: !!(sizeAdvice && (sizeAdvice.recommended_size || sizeAdvice.comparison_note)),

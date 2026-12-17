@@ -1,5 +1,7 @@
 # 「买前拔草 & 防吃灰买手 Agent」微信小程序总方案 (Master Plan v2.0 · Codex 联合评审定稿版)
 
+> 本文保存 v2.0 设计背景。受邀内测 2.1 的账号、图片、模型、期限、费用与验收要求见 [内测手册](docs/BETA.md)。
+
 > 本方案已完成两轮架构与交互联合评审（详见 `docs/codex_review_round1.md` 与 `docs/codex_review_round2.md`），所有状态机、幂等性、多模态坐标契约与微信小程序真机边界均已冻结，作为编码实现的唯一权威规格（Single Source of Truth）。
 
 ---

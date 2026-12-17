@@ -23,3 +23,12 @@ backend/uploads/
 # OS / Editor
 .DS_Store
 Thumbs.db
+
+backend/beta_data/
+*.enc
+.env.*
+!.env.example
+!**/.env.beta.example
+miniprogram/utils/config.local.js
+/build/
+miniprogram/project.private.config.json

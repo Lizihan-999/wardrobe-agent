@@ -8,12 +8,12 @@
 
   <view class="one-liner">{{oneLiner}}</view>
 
+  <view class="muted">AI 生成建议 · 请按商品实测信息确认</view>
   <view class="meter">
     <view class="meter-row">
-      <text class="muted">吃灰概率</text>
-      <text class="meter-num">{{dust}}%</text>
+      <text class="muted">吃灰风险</text>
+      <text class="meter-num">{{risk}}</text>
     </view>
-    <view class="meter-bar"><view class="meter-fill" style="width: {{dust}}%"></view></view>
   </view>
 
   <view class="block" wx:if="{{radar.length}}">
