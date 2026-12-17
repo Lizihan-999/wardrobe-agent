@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from sqlalchemy.orm import Session
 
 from ..errors import BizError
@@ -55,6 +56,61 @@ def _get_profile_benchmarks(db: Session, user_id: int) -> tuple[dict, dict, list
         profile.body_traits_json or [],
         profile.lifestyle_prefs_json or [],
     )
+
+
+_GEOMETRY_TAG_TOKENS: tuple[tuple[str, str], ...] = (
+    ("正肩", "正肩"),
+    ("落肩", "落肩"),
+    ("高腰", "高腰"),
+    ("中腰", "中腰"),
+    ("低腰", "低腰"),
+    ("直筒", "直筒"),
+    ("阔腿", "阔腿"),
+    ("修身", "修身"),
+    ("宽松", "宽松"),
+    ("百褶", "百褶"),
+    ("a字", "A字"),
+    ("包臀", "包臀"),
+    ("短款", "短款"),
+    ("长款", "长款"),
+    ("v领", "V领"),
+    ("圆领", "圆领"),
+    ("方领", "方领"),
+    ("垂感", "垂感"),
+)
+
+_MEASUREMENT_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("shoulder", re.compile(r"肩宽\s*[:：=]?\s*(\d+(?:\.\d+)?)\s*(?:cm|厘米)?", re.IGNORECASE)),
+    ("bust", re.compile(r"胸围\s*[:：=]?\s*(\d+(?:\.\d+)?)\s*(?:cm|厘米)?", re.IGNORECASE)),
+    ("waist", re.compile(r"腰围\s*[:：=]?\s*(\d+(?:\.\d+)?)\s*(?:cm|厘米)?", re.IGNORECASE)),
+    ("hip", re.compile(r"臀围\s*[:：=]?\s*(\d+(?:\.\d+)?)\s*(?:cm|厘米)?", re.IGNORECASE)),
+    ("length", re.compile(r"(?:衣长|裤长|裙长)\s*[:：=]?\s*(\d+(?:\.\d+)?)\s*(?:cm|厘米)?", re.IGNORECASE)),
+    ("sleeve", re.compile(r"袖长\s*[:：=]?\s*(\d+(?:\.\d+)?)\s*(?:cm|厘米)?", re.IGNORECASE)),
+)
+
+
+def _extract_geometry_tags(text: str) -> list[str]:
+    lowered = (text or "").lower()
+    tags: list[str] = []
+    for needle, canonical in _GEOMETRY_TAG_TOKENS:
+        if needle in lowered and canonical not in tags:
+            tags.append(canonical)
+        if len(tags) >= 6:
+            break
+    return tags
+
+
+def _extract_measurements_cm(text: str) -> dict[str, float]:
+    out: dict[str, float] = {}
+    if not text:
+        return out
+    for key, pat in _MEASUREMENT_PATTERNS:
+        m = pat.search(text)
+        if m:
+            val = float(m.group(1))
+            if 10.0 <= val <= 250.0:
+                out[key] = round(val, 1)
+    return out
 
 
 def _infer_category(text: str) -> str:
@@ -303,11 +359,15 @@ def analyze(
             card["suggested_pitfalls"] = ["实物面料单薄缺乏垂感或剪裁卡腰胯，到货不犹豫直接退"]
         card["size_advice"] = _size_advice(db, user_id, cat, "run" if ret else "buy")
 
+    detected_cm = _extract_measurements_cm(combined_text)
+    if detected_cm:
+        card["detected_measurements_cm"] = detected_cm
     card["candidate_meta"] = {
         c.get("candidate_id"): {
             "name": c.get("note") or f"候选{c.get('candidate_id')}",
             "category": _infer_category(c.get("note") or combined_text),
             "color": "",
+            "tags": _extract_geometry_tags(c.get("note") or combined_text),
         }
         for c in candidates
     }

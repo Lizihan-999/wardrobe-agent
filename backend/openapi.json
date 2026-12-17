@@ -2,9 +2,262 @@
   "openapi": "3.1.0",
   "info": {
     "title": "买前拔草 & 防吃灰买手 Agent",
-    "version": "2.0"
+    "version": "2.1"
   },
   "paths": {
+    "/api/account/login": {
+      "post": {
+        "tags": [
+          "account"
+        ],
+        "summary": "Login",
+        "operationId": "login_api_account_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/logout": {
+      "post": {
+        "tags": [
+          "account"
+        ],
+        "summary": "Logout",
+        "operationId": "logout_api_account_logout_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-User-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "1",
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/export": {
+      "get": {
+        "tags": [
+          "account"
+        ],
+        "summary": "Export My Data",
+        "operationId": "export_my_data_api_account_export_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-User-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "1",
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/feedback": {
+      "post": {
+        "tags": [
+          "account"
+        ],
+        "summary": "Submit Feedback",
+        "operationId": "submit_feedback_api_account_feedback_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-User-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "1",
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppFeedbackCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/me": {
+      "delete": {
+        "tags": [
+          "account"
+        ],
+        "summary": "Forget",
+        "operationId": "forget_api_account_me_delete",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-User-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "1",
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/health": {
       "get": {
         "tags": [
@@ -24,6 +277,107 @@
         }
       }
     },
+    "/api/health/metrics": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health Metrics",
+        "operationId": "health_metrics_api_health_metrics_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/uploads/{path}": {
+      "get": {
+        "tags": [
+          "upload"
+        ],
+        "summary": "Media",
+        "operationId": "media_uploads__path__get",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Path"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-User-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "1",
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/upload": {
       "post": {
         "tags": [
@@ -32,6 +386,16 @@
         "summary": "Upload Image",
         "operationId": "upload_image_api_upload_post",
         "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          },
           {
             "name": "X-User-Id",
             "in": "header",
@@ -84,6 +448,16 @@
         "operationId": "get_profile_api_profile_get",
         "parameters": [
           {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          },
+          {
             "name": "X-User-Id",
             "in": "header",
             "required": false,
@@ -122,6 +496,16 @@
         "summary": "Update Profile",
         "operationId": "update_profile_api_profile_put",
         "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          },
           {
             "name": "X-User-Id",
             "in": "header",
@@ -174,6 +558,16 @@
         "operationId": "extract_size_chart_api_profile_extract_size_chart_post",
         "parameters": [
           {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          },
+          {
             "name": "X-User-Id",
             "in": "header",
             "required": false,
@@ -225,6 +619,16 @@
         "operationId": "list_savings_api_profile_savings_get",
         "parameters": [
           {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          },
+          {
             "name": "X-User-Id",
             "in": "header",
             "required": false,
@@ -263,6 +667,16 @@
         "summary": "Create Saving",
         "operationId": "create_saving_api_profile_savings_post",
         "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          },
           {
             "name": "X-User-Id",
             "in": "header",
@@ -324,6 +738,16 @@
             }
           },
           {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          },
+          {
             "name": "X-User-Id",
             "in": "header",
             "required": false,
@@ -365,6 +789,16 @@
         "operationId": "list_pitfall_rules_api_profile_pitfall_rules_get",
         "parameters": [
           {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          },
+          {
             "name": "X-User-Id",
             "in": "header",
             "required": false,
@@ -403,6 +837,16 @@
         "summary": "Create Pitfall Rule",
         "operationId": "create_pitfall_rule_api_profile_pitfall_rules_post",
         "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          },
           {
             "name": "X-User-Id",
             "in": "header",
@@ -464,6 +908,16 @@
             }
           },
           {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          },
+          {
             "name": "X-User-Id",
             "in": "header",
             "required": false,
@@ -519,6 +973,16 @@
             "schema": {
               "type": "integer",
               "title": "Rule Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
             }
           },
           {
@@ -595,6 +1059,16 @@
             }
           },
           {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          },
+          {
             "name": "X-User-Id",
             "in": "header",
             "required": false,
@@ -633,6 +1107,16 @@
         "summary": "Create Wardrobe Item",
         "operationId": "create_wardrobe_item_api_wardrobe_post",
         "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          },
           {
             "name": "X-User-Id",
             "in": "header",
@@ -685,6 +1169,16 @@
         "operationId": "analyze_multi_api_wardrobe_analyze_multi_post",
         "parameters": [
           {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          },
+          {
             "name": "X-User-Id",
             "in": "header",
             "required": false,
@@ -735,6 +1229,16 @@
         "summary": "Confirm Multi",
         "operationId": "confirm_multi_api_wardrobe_multi_confirm_post",
         "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          },
           {
             "name": "X-User-Id",
             "in": "header",
@@ -796,6 +1300,16 @@
             }
           },
           {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          },
+          {
             "name": "X-User-Id",
             "in": "header",
             "required": false,
@@ -841,6 +1355,16 @@
             "schema": {
               "type": "integer",
               "title": "Item Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
             }
           },
           {
@@ -914,6 +1438,16 @@
             }
           },
           {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          },
+          {
             "name": "X-User-Id",
             "in": "header",
             "required": false,
@@ -965,6 +1499,16 @@
         "operationId": "analyze_api_consult_analyze_post",
         "parameters": [
           {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          },
+          {
             "name": "X-User-Id",
             "in": "header",
             "required": false,
@@ -1015,6 +1559,16 @@
         "summary": "Verify Arrival",
         "operationId": "verify_arrival_api_consult_verify_arrival_post",
         "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          },
           {
             "name": "X-User-Id",
             "in": "header",
@@ -1095,6 +1649,16 @@
             }
           },
           {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          },
+          {
             "name": "X-User-Id",
             "in": "header",
             "required": false,
@@ -1135,6 +1699,16 @@
         "summary": "List Sessions",
         "operationId": "list_sessions_api_consult_get",
         "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          },
           {
             "name": "X-User-Id",
             "in": "header",
@@ -1186,6 +1760,16 @@
             }
           },
           {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          },
+          {
             "name": "X-User-Id",
             "in": "header",
             "required": false,
@@ -1196,6 +1780,76 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/consult/{session_id}/feedback": {
+      "put": {
+        "tags": [
+          "consult"
+        ],
+        "summary": "Feedback",
+        "operationId": "feedback_api_consult__session_id__feedback_put",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-User-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "1",
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -1233,6 +1887,16 @@
             "schema": {
               "type": "integer",
               "title": "Session Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
             }
           },
           {
@@ -1303,6 +1967,16 @@
               "type": "string",
               "default": "",
               "title": "Idempotency-Key"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
             }
           },
           {
@@ -1378,6 +2052,57 @@
           }
         }
       }
+    },
+    "/api/mcp": {
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Mcp Http",
+        "operationId": "mcp_http_api_mcp_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-User-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "1",
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1390,6 +2115,7 @@
           },
           "note": {
             "type": "string",
+            "maxLength": 1200,
             "title": "Note",
             "default": ""
           }
@@ -1405,6 +2131,8 @@
         "properties": {
           "request_id": {
             "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
             "title": "Request Id"
           },
           "mode": {
@@ -1446,14 +2174,16 @@
           },
           "quick_tags": {
             "items": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 64
             },
             "type": "array",
-            "title": "Quick Tags",
-            "default": []
+            "maxItems": 12,
+            "title": "Quick Tags"
           },
           "note": {
             "type": "string",
+            "maxLength": 1200,
             "title": "Note",
             "default": ""
           }
@@ -1465,6 +2195,33 @@
           "mode"
         ],
         "title": "AnalyzeRequest"
+      },
+      "AppFeedbackCreate": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "pattern": "^(suggestion|bug|accuracy|other)$",
+            "title": "Category",
+            "default": "suggestion"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Content"
+          },
+          "contact": {
+            "type": "string",
+            "maxLength": 128,
+            "title": "Contact",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "content"
+        ],
+        "title": "AppFeedbackCreate"
       },
       "BacaoDecision": {
         "properties": {
@@ -1485,7 +2242,9 @@
           "amount_fen": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 1000000000.0,
+                "minimum": 0.0
               },
               {
                 "type": "null"
@@ -1498,13 +2257,20 @@
             "title": "Item Title",
             "default": ""
           },
+          "reason": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Reason",
+            "default": ""
+          },
           "confirmed_pitfalls": {
             "items": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 512
             },
             "type": "array",
-            "title": "Confirmed Pitfalls",
-            "default": []
+            "maxItems": 20,
+            "title": "Confirmed Pitfalls"
           }
         },
         "additionalProperties": false,
@@ -1567,7 +2333,9 @@
           "paid_price_fen": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 1000000000.0,
+                "minimum": 0.0
               },
               {
                 "type": "null"
@@ -1578,13 +2346,32 @@
           "return_deadline": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
               },
               {
                 "type": "null"
               }
             ],
             "title": "Return Deadline"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "top",
+                  "bottom",
+                  "outer",
+                  "dress",
+                  "shoes_acc"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
           }
         },
         "additionalProperties": false,
@@ -1611,6 +2398,8 @@
               "$ref": "#/components/schemas/BuyChoice"
             },
             "type": "array",
+            "maxItems": 3,
+            "minItems": 1,
             "title": "Choices"
           }
         },
@@ -1638,13 +2427,16 @@
           },
           "note": {
             "type": "string",
+            "maxLength": 1200,
             "title": "Note",
             "default": ""
           },
           "price_fen": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 1000000000.0,
+                "minimum": 0.0
               },
               {
                 "type": "null"
@@ -1711,6 +2503,19 @@
         ],
         "title": "DeclutterItemDecision"
       },
+      "FeedbackRequest": {
+        "properties": {
+          "helpful": {
+            "type": "boolean",
+            "title": "Helpful"
+          }
+        },
+        "type": "object",
+        "required": [
+          "helpful"
+        ],
+        "title": "FeedbackRequest"
+      },
       "FollowupRequest": {
         "properties": {
           "expected_version": {
@@ -1719,6 +2524,7 @@
           },
           "content": {
             "type": "string",
+            "maxLength": 1500,
             "title": "Content"
           },
           "image_ids": {
@@ -1726,8 +2532,8 @@
               "type": "string"
             },
             "type": "array",
-            "title": "Image Ids",
-            "default": []
+            "maxItems": 3,
+            "title": "Image Ids"
           }
         },
         "additionalProperties": false,
@@ -1776,6 +2582,27 @@
         ],
         "title": "KeepArrivalDecision"
       },
+      "Login": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Code"
+          },
+          "invite": {
+            "type": "string",
+            "maxLength": 128,
+            "title": "Invite"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "invite"
+        ],
+        "title": "Login"
+      },
       "MultiConfirmRequest": {
         "properties": {
           "draft_ids": {
@@ -1784,6 +2611,20 @@
             },
             "type": "array",
             "title": "Draft Ids"
+          },
+          "overrides": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/WardrobeItemUpdate"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overrides"
           }
         },
         "additionalProperties": false,
@@ -1826,7 +2667,9 @@
           "height_cm": {
             "anyOf": [
               {
-                "type": "number"
+                "type": "number",
+                "maximum": 260.0,
+                "minimum": 50.0
               },
               {
                 "type": "null"
@@ -1837,7 +2680,9 @@
           "weight_kg": {
             "anyOf": [
               {
-                "type": "number"
+                "type": "number",
+                "maximum": 300.0,
+                "minimum": 15.0
               },
               {
                 "type": "null"
@@ -1848,7 +2693,8 @@
           "skin_tone": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 64
               },
               {
                 "type": "null"
@@ -1946,7 +2792,9 @@
           "amount_fen": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 1000000000.0,
+                "minimum": 0.0
               },
               {
                 "type": "null"
@@ -1954,13 +2802,20 @@
             ],
             "title": "Amount Fen"
           },
+          "reason": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Reason",
+            "default": ""
+          },
           "confirmed_pitfalls": {
             "items": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 512
             },
             "type": "array",
-            "title": "Confirmed Pitfalls",
-            "default": []
+            "maxItems": 20,
+            "title": "Confirmed Pitfalls"
           }
         },
         "additionalProperties": false,
@@ -1976,12 +2831,15 @@
         "properties": {
           "item_title": {
             "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
             "title": "Item Title"
           },
           "image_url": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 256
               },
               {
                 "type": "null"
@@ -1992,7 +2850,9 @@
           "amount_fen": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 1000000000.0,
+                "minimum": 0.0
               },
               {
                 "type": "null"
@@ -2002,6 +2862,7 @@
           },
           "reason": {
             "type": "string",
+            "maxLength": 300,
             "title": "Reason",
             "default": ""
           },
@@ -2080,6 +2941,8 @@
         "properties": {
           "request_id": {
             "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
             "title": "Request Id"
           },
           "wardrobe_item_id": {
@@ -2105,6 +2968,7 @@
           },
           "note": {
             "type": "string",
+            "maxLength": 1200,
             "title": "Note",
             "default": ""
           }
@@ -2179,7 +3043,9 @@
           "paid_price_fen": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 1000000000.0,
+                "minimum": 0.0
               },
               {
                 "type": "null"
@@ -2190,7 +3056,8 @@
           "return_deadline": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
               },
               {
                 "type": "null"
@@ -2310,7 +3177,9 @@
           "paid_price_fen": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 1000000000.0,
+                "minimum": 0.0
               },
               {
                 "type": "null"
@@ -2321,7 +3190,8 @@
           "return_deadline": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
               },
               {
                 "type": "null"
