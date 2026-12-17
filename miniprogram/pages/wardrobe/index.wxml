@@ -10,7 +10,7 @@
     </view>
     <view class="ws-item" bindtap="setStatusFilter" data-v="pending_verify">
       <view class="ws-num red-txt">{{counts.pending_verify}}</view>
-      <view class="ws-lbl">📦 待7天核验</view>
+      <view class="ws-lbl">📦 待收货核验</view>
     </view>
   </view>
 
@@ -44,7 +44,7 @@
   <view class="sheet" wx:if="{{showAdd}}">
     <view class="sheet-title">＋ 录衣服</view>
     <view class="seg">
-      <view class="seg-item {{addMode==='single'?'on':''}}" bindtap="switchAddMode" data-m="single">单件识别</view>
+      <view class="seg-item {{addMode==='single'?'on':''}}" bindtap="switchAddMode" data-m="single">单件录入</view>
       <view class="seg-item {{addMode==='multi'?'on':''}}" bindtap="switchAddMode" data-m="multi">一图多件</view>
     </view>
 
@@ -75,7 +75,7 @@
 
     <block wx:if="{{addMode==='multi'}}">
       <block wx:if="{{!multiDraft.result}}">
-        <button class="btn btn-amber slim-btn" bindtap="fillMultiSample">🧩 一键装填 3 件换季衣物平铺实拍样图</button>
+        <button class="btn btn-amber slim-btn" wx:if="{{demoMode}}" bindtap="fillMultiSample">🧩 一键装填 3 件换季衣物平铺实拍样图</button>
         <view class="grid">
           <view class="cell" wx:if="{{multiDraft.image}}">
             <image src="{{multiDraft.image}}" mode="aspectFill" class="cell-img" />
@@ -93,8 +93,8 @@
             <text class="check {{item.selected?'on':''}}">{{item.selected?'✓':''}}</text>
             <image class="mcrop-img" src="{{item._url}}" mode="aspectFill" />
             <view class="mcrop-main">
-              <input class="ipt mini" value="{{item.name}}" bindinput="onMultiItemName" data-i="{{mi}}" />
-              <view class="muted">{{item.category}} · {{item.color || '未填色'}}</view>
+              <input class="ipt mini" value="{{item.name}}" bindinput="onMultiItemName" data-i="{{mi}}" catchtap="noop" />
+              <view class="muted">{{item.categoryLabel || item.category}} · {{item.color || '未填色'}}</view>
             </view>
           </view>
           <view class="chips">
@@ -124,11 +124,13 @@
     <view class="muted" wx:if="{{detail.tagsText}}">标签：{{detail.tagsText}}</view>
     <view class="muted" wx:if="{{detail.care_note}}">洗护：{{detail.care_note}}</view>
     <view class="deadline" wx:if="{{detail.status==='pending_verify'}}">
-      <block wx:if="{{detail.return_deadline}}">退货截止：{{detail.return_deadline}} · 剩 {{detail.daysLeft}} 天</block>
-      <block wx:else>未设置退货截止</block>
+      <picker mode="date" value="{{detail.return_deadline}}" bindchange="setDeadline">
+        {{detail.return_deadline ? detail.return_deadline + ' · ' + detail.daysLeft : '选择订单上的退货截止日期'}} ▾
+      </picker>
+      <view class="muted">请按实际签收时间及订单售后说明确认，可点击修改。</view>
     </view>
     <view class="actions">
-      <button class="btn btn-green" wx:if="{{detail.status==='pending_verify'}}" bindtap="startVerify">📸 到货试穿 · 7天无理由终审</button>
+      <button class="btn btn-green" wx:if="{{detail.status==='pending_verify'}}" bindtap="startVerify">📸 到货试穿 · 留退复核</button>
       <button class="btn btn-green" wx:if="{{detail.status==='idle'}}" bindtap="startRescue">✨ 帮我盘活这件衣服</button>
       <button class="btn btn-ghost" wx:if="{{detail.status==='idle'}}" bindtap="changeStatus" data-s="active">直接标记为常穿主力</button>
       <button class="btn btn-ghost" wx:if="{{detail.status==='active'}}" bindtap="changeStatus" data-s="idle">标记为吃灰闲置</button>
@@ -141,11 +143,12 @@
   <view class="fade-mask" wx:if="{{verify.active}}" bindtap="closeVerify"></view>
   <view class="sheet" wx:if="{{verify.active}}">
     <block wx:if="{{!verify.session}}">
-      <view class="sheet-title">📸 到货试穿 · 7天无理由终审</view>
-      <view class="muted">上传 1~2 张试穿照，毒舌买手帮你判断留下还是退货止损</view>
+      <view class="sheet-title">📸 到货试穿 · 留退复核</view>
+      <view class="muted">上传 1～2 张实拍图与原款对比，请遮挡面部和个人信息。</view>
       <view class="grid">
         <view class="cell" wx:for="{{verify.images}}" wx:key="*this">
           <image src="{{item}}" mode="aspectFill" class="cell-img" />
+          <view class="cell-del" data-i="{{index}}" bindtap="removeTryon">×</view>
         </view>
         <view class="cell add" wx:if="{{verify.images.length < 2}}" bindtap="chooseTryonImage">＋</view>
       </view>
@@ -159,6 +162,9 @@
     <block wx:else>
       <view class="sheet-title">终审结论</view>
       <verdict-card card="{{verify.session.verdict_card}}" />
+      <view class="muted">这次建议有帮助吗？</view>
+      <view class="chip {{verify.session.helpful===true?'on':''}}" bindtap="feedback" data-vote="yes">有帮助</view>
+      <view class="chip {{verify.session.helpful===false?'on':''}}" bindtap="feedback" data-vote="no">没帮助</view>
       <view class="decision-bar">
         <button class="btn btn-green" bindtap="verifyKeep">✅ 留下</button>
         <button class="btn btn-danger" bindtap="verifyReturn">↩️ 退货止损</button>
@@ -172,6 +178,7 @@
     <view class="sheet-title">↩️ 退货止损</view>
     <view class="lbl">预计止损金额（元，选填）</view>
     <input class="ipt" type="digit" value="{{verifyReturn.amount}}" bindinput="onReturnAmount" />
+    <input class="ipt" value="{{verifyReturn.reason}}" bindinput="onReturnReason" placeholder="记住退货原因，如裤长过长（选填）" maxlength="100" />
     <block wx:if="{{verifyReturn.pitfalls.length}}">
       <view class="lbl">勾选要沉淀的避雷规则</view>
       <view class="tag {{item.on?'on':''}}" wx:for="{{verifyReturn.pitfalls}}" wx:key="text" bindtap="toggleReturnPitfall" data-i="{{index}}">{{item.text}}</view>

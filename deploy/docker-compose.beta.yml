@@ -1,0 +1,26 @@
+services:
+  wardrobe-api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: wardrobe-beta-api
+    env_file:
+      - path: ../backend/.env.beta
+        required: false
+    environment:
+      APP_ENV: beta
+      BETA_DATA_DIR: /var/lib/wardrobe
+      WEB_CONCURRENCY: "1"
+    volumes:
+      - wardrobe_beta_data:/var/lib/wardrobe
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  wardrobe_beta_data:

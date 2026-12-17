@@ -410,3 +410,9 @@
   color: #57504A;
   font-size: 26rpx;
 }
+
+.guide { background:#EAF1E7; padding:28rpx; color:#435C45; border-radius:22rpx; margin-bottom:20rpx; font-size:26rpx; }
+.guide-title { font-size:32rpx; font-weight:600; margin-bottom:10rpx; }
+.feedback { display:flex; flex-wrap:wrap; align-items:center; gap:12rpx; margin-top:24rpx; font-size:26rpx; }
+.feedback .chip { margin:0; padding:14rpx 20rpx; }
+.date-pick { padding:18rpx 0; color:#4C704E; font-size:26rpx; }

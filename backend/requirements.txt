@@ -1,10 +1,10 @@
-fastapi
+fastapi>=0.115,<1
 uvicorn[standard]
 sqlalchemy>=2.0
-pydantic>=2.0
+pydantic>=2.10,<3
 pydantic-settings
 pillow
-openai
+openai>=2.0,<3
+cryptography>=46,<50
 python-multipart
 httpx
-pytest

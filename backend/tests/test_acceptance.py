@@ -13,17 +13,13 @@ BACKEND = Path(__file__).resolve().parents[1]
 if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))
 
-_TMP_ROOT = BACKEND / ".pytest_runtime"
-_TMP_ROOT.mkdir(parents=True, exist_ok=True)
+_TMP_DIR = tempfile.TemporaryDirectory(prefix="wardrobe-demo-")
+_TMP_ROOT = Path(_TMP_DIR.name)
 _TMP_DB = _TMP_ROOT / "wardrobe_acceptance_test.db"
-for _suffix in ("", "-wal", "-shm"):
-    _p = Path(str(_TMP_DB) + _suffix)
-    if _p.exists():
-        _p.unlink()
-
 _UPLOADS = _TMP_ROOT / "wardrobe_acceptance_uploads"
 os.environ["DATABASE_URL"] = f"sqlite:///{_TMP_DB.as_posix()}"
 os.environ["SEED_DEMO_DATA"] = "false"
+os.environ["APP_ENV"] = "demo"
 os.environ["MOCK_LLM"] = "true"
 os.environ["LLM_API_KEY"] = ""
 os.environ["UPLOADS_DIR"] = str(_UPLOADS)

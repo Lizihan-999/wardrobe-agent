@@ -6,9 +6,10 @@ import json
 from fastapi import APIRouter, Depends, Header
 from sqlalchemy.orm import Session
 
+from ..config import settings
 from ..deps import get_current_user_id, get_db
 from ..errors import BizError
-from ..schemas.consult import AnalyzeRequest, DecisionRequest, FollowupRequest, VerifyArrivalRequest
+from ..schemas.consult import AnalyzeRequest, DecisionRequest, FeedbackRequest, FollowupRequest, VerifyArrivalRequest
 from ..services import consult_service, decision_service
 
 router = APIRouter(tags=["consult"])
@@ -26,6 +27,8 @@ def verify_arrival(body: VerifyArrivalRequest, user_id: int = Depends(get_curren
 
 @router.get("/api/consult/demo-samples")
 def get_demo_samples():
+    if not settings.demo_mode:
+        raise BizError("NOT_FOUND", "内测不提供演示样衣", status_code=404)
     return {
         "single_samples": [
             {
@@ -78,6 +81,12 @@ def get_session(session_id: int, user_id: int = Depends(get_current_user_id), db
     return consult_service.get_session(db, user_id, session_id)
 
 
+@router.put("/api/consult/{session_id}/feedback")
+def feedback(session_id: int, body: FeedbackRequest, user_id: int = Depends(get_current_user_id),
+             db: Session = Depends(get_db)):
+    return consult_service.save_feedback(db, user_id, session_id, body.helpful)
+
+
 @router.post("/api/consult/{session_id}/followup")
 def followup(
     session_id: int,
@@ -96,9 +105,10 @@ def decide(
     user_id: int = Depends(get_current_user_id),
     db: Session = Depends(get_db),
 ):
-    if not idempotency_key:
+    key = idempotency_key.strip()
+    if not key:
         raise BizError("INVALID_INPUT", "缺少 Idempotency-Key 请求头", status_code=400)
     request_hash = hashlib.sha256(
-        json.dumps(body.model_dump(), sort_keys=True, ensure_ascii=False).encode()
+        json.dumps([session_id, body.model_dump()], sort_keys=True, ensure_ascii=False).encode()
     ).hexdigest()
-    return decision_service.execute_decision(user_id, session_id, body, idempotency_key, request_hash)
+    return decision_service.execute_decision(user_id, session_id, body, key, request_hash)

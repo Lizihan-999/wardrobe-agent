@@ -17,7 +17,8 @@ from ..services import decision_service
 
 router = APIRouter(tags=["wardrobe"])
 
-_agent_module = mock_agent if settings.use_mock else llm_agent
+def _agent():
+    return mock_agent if settings.use_mock else llm_agent
 
 
 def _now():
@@ -105,7 +106,7 @@ def analyze_multi(
     user_id: int = Depends(get_current_user_id),
     db: Session = Depends(get_db),
 ):
-    return image_service.create_multi_analysis(user_id, body.image_id, body.note, db, _agent_module)
+    return image_service.create_multi_analysis(user_id, body.image_id, body.note, db, _agent())
 
 
 @router.post("/api/wardrobe/multi/confirm")
@@ -116,7 +117,7 @@ def confirm_multi(
 ):
     if not body.draft_ids:
         raise BizError("INVALID_INPUT", "draft_ids 不能为空", status_code=400)
-    return image_service.confirm_multi_drafts(user_id, body.draft_ids, db)
+    return image_service.confirm_multi_drafts(user_id, body.draft_ids, db, overrides=body.overrides)
 
 
 @router.get("/api/wardrobe/{item_id}")
@@ -155,7 +156,8 @@ def undo_return(
     user_id: int = Depends(get_current_user_id),
     db: Session = Depends(get_db),
 ):
-    if not idempotency_key:
+    key = idempotency_key.strip()
+    if not key:
         raise BizError("INVALID_INPUT", "缺少 Idempotency-Key 请求头", status_code=400)
-    request_hash = hashlib.sha256(json.dumps(body.model_dump(), sort_keys=True, ensure_ascii=False).encode()).hexdigest()
-    return decision_service.undo_return(user_id, item_id, body.expected_item_version, idempotency_key, request_hash)
+    request_hash = hashlib.sha256(json.dumps([item_id, body.model_dump()], sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    return decision_service.undo_return(user_id, item_id, body.expected_item_version, key, request_hash)

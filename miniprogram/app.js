@@ -10,11 +10,6 @@ App({
   },
 
   onLaunch() {
-    api
-      .request({ path: '/api/health', timeout: 8000 })
-      .then((h) => {
-        this.globalData.demoMode = !!h.demo_mode;
-      })
-      .catch(() => {});
+    this.globalData.demoMode = api.isDemo;
   },
 });

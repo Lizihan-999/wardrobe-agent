@@ -27,9 +27,10 @@ def _now():
 def get_or_create_profile(db: Session, user_id: int) -> UserProfile:
     profile = db.get(UserProfile, user_id)
     if not profile:
-        profile = UserProfile(user_id=user_id)
-        db.add(profile)
+        from sqlalchemy.dialects.sqlite import insert
+        db.execute(insert(UserProfile).values(user_id=user_id).on_conflict_do_nothing())
         db.commit()
+        profile = db.get(UserProfile, user_id)
     return profile
 
 
@@ -89,36 +90,62 @@ def update_profile(
     db: Session = Depends(get_db),
 ):
     profile = get_or_create_profile(db, user_id)
+    prev_weight = profile.weight_kg
+    prev_top = dict(profile.top_benchmark_json or {})
+    prev_bottom = dict(profile.bottom_benchmark_json or {})
+
     data = body.model_dump(exclude_unset=True)
-    for field in ("height_cm", "weight_kg", "skin_tone", "default_persona"):
-        if data.get(field) is not None:
+    for field in ("height_cm", "weight_kg", "skin_tone"):
+        if field in data:
             setattr(profile, field, data[field])
-    if data.get("body_traits") is not None:
-        profile.body_traits_json = data["body_traits"]
-    if data.get("lifestyle_prefs") is not None:
-        profile.lifestyle_prefs_json = data["lifestyle_prefs"]
+    if data.get("default_persona") is not None:
+        profile.default_persona = data["default_persona"]
+    if "body_traits" in data:
+        profile.body_traits_json = data["body_traits"] or []
+    if "lifestyle_prefs" in data:
+        profile.lifestyle_prefs_json = data["lifestyle_prefs"] or []
     for field, col in (("top_benchmark", "top_benchmark_json"), ("bottom_benchmark", "bottom_benchmark_json")):
-        if data.get(field) is not None:
-            merged = dict(getattr(profile, col) or {})
-            merged.update({k: v for k, v in data[field].items() if v is not None})
-            setattr(profile, col, merged)
-    profile.updated_at = _now()
+        if field in data:
+            incoming = data[field]
+            if incoming is None:
+                setattr(profile, col, {})
+            else:
+                merged = dict(getattr(profile, col) or {})
+                merged.update({k: v for k, v in incoming.items() if v is not None})
+                setattr(profile, col, merged)
+
+    now = _now()
+    sizing_changed = (
+        profile.weight_kg != prev_weight
+        or dict(profile.top_benchmark_json or {}) != prev_top
+        or dict(profile.bottom_benchmark_json or {}) != prev_bottom
+    )
+    if sizing_changed:
+        profile.sizing_updated_at = now
+    profile.updated_at = now
     db.commit()
     return _profile_dict(profile)
 
 
 @router.post("/api/profile/extract-size-chart")
-async def extract_size_chart(
+def extract_size_chart(
     file: UploadFile = File(...),
     target_type: str = Form("top"),
     user_id: int = Depends(get_current_user_id),
     db: Session = Depends(get_db),
 ):
-    data = await file.read()
+    if target_type not in ("top", "bottom"):
+        raise BizError("INVALID_INPUT", "请选择上装或下装")
+    data = file.file.read(settings.max_image_bytes + 1)
     image = image_service.process_upload(user_id, file.filename or "sizechart", data, db)
-    preview = _agent().extract_size_chart(db, user_id, image["image_id"], target_type)
-    preview["image_id"] = image["image_id"]
-    return preview
+    try:
+        preview = _agent().extract_size_chart(db, user_id, image["image_id"], target_type)
+        if settings.demo_mode:
+            preview["image_id"] = image["image_id"]
+        return preview
+    finally:
+        if not settings.demo_mode:
+            image_service.discard_upload(db, user_id, image["image_id"])
 
 
 @router.get("/api/profile/savings")

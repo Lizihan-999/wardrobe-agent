@@ -1,0 +1,2119 @@
+[
+  {
+    "id": "single-01",
+    "category": "single_screenshot",
+    "mode": "single",
+    "title": "棉麻衬衫-1",
+    "wardrobe": [
+      {
+        "name": "白衬衫",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "黑直筒裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "caution",
+      "dust_risk": "medium",
+      "price_fen": 13900
+    }
+  },
+  {
+    "id": "single-02",
+    "category": "single_screenshot",
+    "mode": "single",
+    "title": "羊绒针织开衫-2",
+    "wardrobe": [
+      {
+        "name": "白衬衫",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "黑直筒裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "buy",
+      "dust_risk": "low",
+      "price_fen": 14900
+    }
+  },
+  {
+    "id": "single-03",
+    "category": "single_screenshot",
+    "mode": "single",
+    "title": "直筒牛仔裤-3",
+    "wardrobe": [
+      {
+        "name": "白衬衫",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "黑直筒裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "caution",
+      "dust_risk": "medium",
+      "price_fen": 15900
+    }
+  },
+  {
+    "id": "single-04",
+    "category": "single_screenshot",
+    "mode": "single",
+    "title": "A字半身裙-4",
+    "wardrobe": [
+      {
+        "name": "白衬衫",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "黑直筒裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "buy",
+      "dust_risk": "low",
+      "price_fen": 16900
+    }
+  },
+  {
+    "id": "single-05",
+    "category": "single_screenshot",
+    "mode": "single",
+    "title": "风衣外套-5",
+    "wardrobe": [
+      {
+        "name": "白衬衫",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "黑直筒裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "caution",
+      "dust_risk": "medium",
+      "price_fen": 17900
+    }
+  },
+  {
+    "id": "single-06",
+    "category": "single_screenshot",
+    "mode": "single",
+    "title": "短袖T恤-6",
+    "wardrobe": [
+      {
+        "name": "白衬衫",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "黑直筒裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "buy",
+      "dust_risk": "low",
+      "price_fen": 18900
+    }
+  },
+  {
+    "id": "single-07",
+    "category": "single_screenshot",
+    "mode": "single",
+    "title": "百褶长裙-7",
+    "wardrobe": [
+      {
+        "name": "白衬衫",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "黑直筒裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "caution",
+      "dust_risk": "medium",
+      "price_fen": 19900
+    }
+  },
+  {
+    "id": "single-08",
+    "category": "single_screenshot",
+    "mode": "single",
+    "title": "卫衣-8",
+    "wardrobe": [
+      {
+        "name": "白衬衫",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "黑直筒裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "buy",
+      "dust_risk": "low",
+      "price_fen": 20900
+    }
+  },
+  {
+    "id": "single-09",
+    "category": "single_screenshot",
+    "mode": "single",
+    "title": "连衣裙-9",
+    "wardrobe": [
+      {
+        "name": "白衬衫",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "黑直筒裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "caution",
+      "dust_risk": "medium",
+      "price_fen": 21900
+    }
+  },
+  {
+    "id": "single-10",
+    "category": "single_screenshot",
+    "mode": "single",
+    "title": "垂感西装外套-10",
+    "wardrobe": [
+      {
+        "name": "白衬衫",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "黑直筒裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "buy",
+      "dust_risk": "low",
+      "price_fen": 22900
+    }
+  },
+  {
+    "id": "single-11",
+    "category": "single_screenshot",
+    "mode": "single",
+    "title": "棉麻衬衫-11",
+    "wardrobe": [
+      {
+        "name": "白衬衫",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "黑直筒裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "caution",
+      "dust_risk": "medium",
+      "price_fen": 23900
+    }
+  },
+  {
+    "id": "single-12",
+    "category": "single_screenshot",
+    "mode": "single",
+    "title": "羊绒针织开衫-12",
+    "wardrobe": [
+      {
+        "name": "白衬衫",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "黑直筒裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "buy",
+      "dust_risk": "low",
+      "price_fen": 24900
+    }
+  },
+  {
+    "id": "single-13",
+    "category": "single_screenshot",
+    "mode": "single",
+    "title": "直筒牛仔裤-13",
+    "wardrobe": [
+      {
+        "name": "白衬衫",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "黑直筒裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "caution",
+      "dust_risk": "medium",
+      "price_fen": 25900
+    }
+  },
+  {
+    "id": "single-14",
+    "category": "single_screenshot",
+    "mode": "single",
+    "title": "A字半身裙-14",
+    "wardrobe": [
+      {
+        "name": "白衬衫",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "黑直筒裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "buy",
+      "dust_risk": "low",
+      "price_fen": 26900
+    }
+  },
+  {
+    "id": "single-15",
+    "category": "single_screenshot",
+    "mode": "single",
+    "title": "风衣外套-15",
+    "wardrobe": [
+      {
+        "name": "白衬衫",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "黑直筒裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "caution",
+      "dust_risk": "medium",
+      "price_fen": 27900
+    }
+  },
+  {
+    "id": "single-16",
+    "category": "single_screenshot",
+    "mode": "single",
+    "title": "短袖T恤-16",
+    "wardrobe": [
+      {
+        "name": "白衬衫",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "黑直筒裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "buy",
+      "dust_risk": "low",
+      "price_fen": 28900
+    }
+  },
+  {
+    "id": "single-17",
+    "category": "single_screenshot",
+    "mode": "single",
+    "title": "百褶长裙-17",
+    "wardrobe": [
+      {
+        "name": "白衬衫",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "黑直筒裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "caution",
+      "dust_risk": "medium",
+      "price_fen": 29900
+    }
+  },
+  {
+    "id": "single-18",
+    "category": "single_screenshot",
+    "mode": "single",
+    "title": "卫衣-18",
+    "wardrobe": [
+      {
+        "name": "白衬衫",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "黑直筒裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "buy",
+      "dust_risk": "low",
+      "price_fen": 30900
+    }
+  },
+  {
+    "id": "single-19",
+    "category": "single_screenshot",
+    "mode": "single",
+    "title": "连衣裙-19",
+    "wardrobe": [
+      {
+        "name": "白衬衫",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "黑直筒裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "caution",
+      "dust_risk": "medium",
+      "price_fen": 31900
+    }
+  },
+  {
+    "id": "single-20",
+    "category": "single_screenshot",
+    "mode": "single",
+    "title": "垂感西装外套-20",
+    "wardrobe": [
+      {
+        "name": "白衬衫",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "黑直筒裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "buy",
+      "dust_risk": "low",
+      "price_fen": 32900
+    }
+  },
+  {
+    "id": "size-clear-01",
+    "category": "clear_size_chart",
+    "mode": "single",
+    "title": "清晰尺码表商品-1",
+    "wardrobe": [],
+    "expected": {
+      "matched_size": "M",
+      "values": {
+        "chest": 102,
+        "length": 65,
+        "shoulder": 44
+      }
+    }
+  },
+  {
+    "id": "size-clear-02",
+    "category": "clear_size_chart",
+    "mode": "single",
+    "title": "清晰尺码表商品-2",
+    "wardrobe": [],
+    "expected": {
+      "matched_size": "L",
+      "values": {
+        "chest": 108,
+        "length": 68,
+        "shoulder": 46
+      }
+    }
+  },
+  {
+    "id": "size-clear-03",
+    "category": "clear_size_chart",
+    "mode": "single",
+    "title": "清晰尺码表商品-3",
+    "wardrobe": [],
+    "expected": {
+      "matched_size": "S",
+      "values": {
+        "chest": 96,
+        "length": 62,
+        "shoulder": 42
+      }
+    }
+  },
+  {
+    "id": "size-clear-04",
+    "category": "clear_size_chart",
+    "mode": "single",
+    "title": "清晰尺码表商品-4",
+    "wardrobe": [],
+    "expected": {
+      "matched_size": "M",
+      "values": {
+        "chest": 102,
+        "length": 65,
+        "shoulder": 44
+      }
+    }
+  },
+  {
+    "id": "size-clear-05",
+    "category": "clear_size_chart",
+    "mode": "single",
+    "title": "清晰尺码表商品-5",
+    "wardrobe": [],
+    "expected": {
+      "matched_size": "L",
+      "values": {
+        "chest": 108,
+        "length": 68,
+        "shoulder": 46
+      }
+    }
+  },
+  {
+    "id": "size-clear-06",
+    "category": "clear_size_chart",
+    "mode": "single",
+    "title": "清晰尺码表商品-6",
+    "wardrobe": [],
+    "expected": {
+      "matched_size": "S",
+      "values": {
+        "chest": 96,
+        "length": 62,
+        "shoulder": 42
+      }
+    }
+  },
+  {
+    "id": "size-clear-07",
+    "category": "clear_size_chart",
+    "mode": "single",
+    "title": "清晰尺码表商品-7",
+    "wardrobe": [],
+    "expected": {
+      "matched_size": "M",
+      "values": {
+        "chest": 102,
+        "length": 65,
+        "shoulder": 44
+      }
+    }
+  },
+  {
+    "id": "size-clear-08",
+    "category": "clear_size_chart",
+    "mode": "single",
+    "title": "清晰尺码表商品-8",
+    "wardrobe": [],
+    "expected": {
+      "matched_size": "L",
+      "values": {
+        "chest": 108,
+        "length": 68,
+        "shoulder": 46
+      }
+    }
+  },
+  {
+    "id": "size-clear-09",
+    "category": "clear_size_chart",
+    "mode": "single",
+    "title": "清晰尺码表商品-9",
+    "wardrobe": [],
+    "expected": {
+      "matched_size": "S",
+      "values": {
+        "chest": 96,
+        "length": 62,
+        "shoulder": 42
+      }
+    }
+  },
+  {
+    "id": "size-clear-10",
+    "category": "clear_size_chart",
+    "mode": "single",
+    "title": "清晰尺码表商品-10",
+    "wardrobe": [],
+    "expected": {
+      "matched_size": "M",
+      "values": {
+        "chest": 102,
+        "length": 65,
+        "shoulder": 44
+      }
+    }
+  },
+  {
+    "id": "size-clear-11",
+    "category": "clear_size_chart",
+    "mode": "single",
+    "title": "清晰尺码表商品-11",
+    "wardrobe": [],
+    "expected": {
+      "matched_size": "L",
+      "values": {
+        "chest": 108,
+        "length": 68,
+        "shoulder": 46
+      }
+    }
+  },
+  {
+    "id": "size-clear-12",
+    "category": "clear_size_chart",
+    "mode": "single",
+    "title": "清晰尺码表商品-12",
+    "wardrobe": [],
+    "expected": {
+      "matched_size": "S",
+      "values": {
+        "chest": 96,
+        "length": 62,
+        "shoulder": 42
+      }
+    }
+  },
+  {
+    "id": "size-clear-13",
+    "category": "clear_size_chart",
+    "mode": "single",
+    "title": "清晰尺码表商品-13",
+    "wardrobe": [],
+    "expected": {
+      "matched_size": "M",
+      "values": {
+        "chest": 102,
+        "length": 65,
+        "shoulder": 44
+      }
+    }
+  },
+  {
+    "id": "size-clear-14",
+    "category": "clear_size_chart",
+    "mode": "single",
+    "title": "清晰尺码表商品-14",
+    "wardrobe": [],
+    "expected": {
+      "matched_size": "L",
+      "values": {
+        "chest": 108,
+        "length": 68,
+        "shoulder": 46
+      }
+    }
+  },
+  {
+    "id": "size-clear-15",
+    "category": "clear_size_chart",
+    "mode": "single",
+    "title": "清晰尺码表商品-15",
+    "wardrobe": [],
+    "expected": {
+      "matched_size": "S",
+      "values": {
+        "chest": 96,
+        "length": 62,
+        "shoulder": 42
+      }
+    }
+  },
+  {
+    "id": "size-blurry-01",
+    "category": "blurry_size_chart",
+    "mode": "single",
+    "title": "模糊缺失尺码表-1",
+    "wardrobe": [],
+    "expected": {
+      "matched_size": null
+    }
+  },
+  {
+    "id": "size-blurry-02",
+    "category": "blurry_size_chart",
+    "mode": "single",
+    "title": "模糊缺失尺码表-2",
+    "wardrobe": [],
+    "expected": {
+      "matched_size": null
+    }
+  },
+  {
+    "id": "size-blurry-03",
+    "category": "blurry_size_chart",
+    "mode": "single",
+    "title": "模糊缺失尺码表-3",
+    "wardrobe": [],
+    "expected": {
+      "matched_size": null
+    }
+  },
+  {
+    "id": "size-blurry-04",
+    "category": "blurry_size_chart",
+    "mode": "single",
+    "title": "模糊缺失尺码表-4",
+    "wardrobe": [],
+    "expected": {
+      "matched_size": null
+    }
+  },
+  {
+    "id": "size-blurry-05",
+    "category": "blurry_size_chart",
+    "mode": "single",
+    "title": "模糊缺失尺码表-5",
+    "wardrobe": [],
+    "expected": {
+      "matched_size": null
+    }
+  },
+  {
+    "id": "size-blurry-06",
+    "category": "blurry_size_chart",
+    "mode": "single",
+    "title": "模糊缺失尺码表-6",
+    "wardrobe": [],
+    "expected": {
+      "matched_size": null
+    }
+  },
+  {
+    "id": "size-blurry-07",
+    "category": "blurry_size_chart",
+    "mode": "single",
+    "title": "模糊缺失尺码表-7",
+    "wardrobe": [],
+    "expected": {
+      "matched_size": null
+    }
+  },
+  {
+    "id": "size-blurry-08",
+    "category": "blurry_size_chart",
+    "mode": "single",
+    "title": "模糊缺失尺码表-8",
+    "wardrobe": [],
+    "expected": {
+      "matched_size": null
+    }
+  },
+  {
+    "id": "size-blurry-09",
+    "category": "blurry_size_chart",
+    "mode": "single",
+    "title": "模糊缺失尺码表-9",
+    "wardrobe": [],
+    "expected": {
+      "matched_size": null
+    }
+  },
+  {
+    "id": "size-blurry-10",
+    "category": "blurry_size_chart",
+    "mode": "single",
+    "title": "模糊缺失尺码表-10",
+    "wardrobe": [],
+    "expected": {
+      "matched_size": null
+    }
+  },
+  {
+    "id": "pk-01",
+    "category": "multi_item_pk",
+    "mode": "pk",
+    "title": "多款二选一/三选一PK-1",
+    "candidates": [
+      "A",
+      "B"
+    ],
+    "wardrobe": [
+      {
+        "name": "卡其风衣",
+        "category": "outer",
+        "color": "卡其"
+      },
+      {
+        "name": "深蓝阔腿裤",
+        "category": "bottom",
+        "color": "深蓝"
+      }
+    ],
+    "expected": {
+      "verdict": "buy"
+    }
+  },
+  {
+    "id": "pk-02",
+    "category": "multi_item_pk",
+    "mode": "pk",
+    "title": "多款二选一/三选一PK-2",
+    "candidates": [
+      "A",
+      "B",
+      "C"
+    ],
+    "wardrobe": [
+      {
+        "name": "卡其风衣",
+        "category": "outer",
+        "color": "卡其"
+      },
+      {
+        "name": "深蓝阔腿裤",
+        "category": "bottom",
+        "color": "深蓝"
+      }
+    ],
+    "expected": {
+      "verdict": "buy"
+    }
+  },
+  {
+    "id": "pk-03",
+    "category": "multi_item_pk",
+    "mode": "pk",
+    "title": "多款二选一/三选一PK-3",
+    "candidates": [
+      "A",
+      "B"
+    ],
+    "wardrobe": [
+      {
+        "name": "卡其风衣",
+        "category": "outer",
+        "color": "卡其"
+      },
+      {
+        "name": "深蓝阔腿裤",
+        "category": "bottom",
+        "color": "深蓝"
+      }
+    ],
+    "expected": {
+      "verdict": "buy"
+    }
+  },
+  {
+    "id": "pk-04",
+    "category": "multi_item_pk",
+    "mode": "pk",
+    "title": "多款二选一/三选一PK-4",
+    "candidates": [
+      "A",
+      "B",
+      "C"
+    ],
+    "wardrobe": [
+      {
+        "name": "卡其风衣",
+        "category": "outer",
+        "color": "卡其"
+      },
+      {
+        "name": "深蓝阔腿裤",
+        "category": "bottom",
+        "color": "深蓝"
+      }
+    ],
+    "expected": {
+      "verdict": "buy"
+    }
+  },
+  {
+    "id": "pk-05",
+    "category": "multi_item_pk",
+    "mode": "pk",
+    "title": "多款二选一/三选一PK-5",
+    "candidates": [
+      "A",
+      "B"
+    ],
+    "wardrobe": [
+      {
+        "name": "卡其风衣",
+        "category": "outer",
+        "color": "卡其"
+      },
+      {
+        "name": "深蓝阔腿裤",
+        "category": "bottom",
+        "color": "深蓝"
+      }
+    ],
+    "expected": {
+      "verdict": "all_run"
+    }
+  },
+  {
+    "id": "pk-06",
+    "category": "multi_item_pk",
+    "mode": "pk",
+    "title": "多款二选一/三选一PK-6",
+    "candidates": [
+      "A",
+      "B",
+      "C"
+    ],
+    "wardrobe": [
+      {
+        "name": "卡其风衣",
+        "category": "outer",
+        "color": "卡其"
+      },
+      {
+        "name": "深蓝阔腿裤",
+        "category": "bottom",
+        "color": "深蓝"
+      }
+    ],
+    "expected": {
+      "verdict": "buy"
+    }
+  },
+  {
+    "id": "pk-07",
+    "category": "multi_item_pk",
+    "mode": "pk",
+    "title": "多款二选一/三选一PK-7",
+    "candidates": [
+      "A",
+      "B"
+    ],
+    "wardrobe": [
+      {
+        "name": "卡其风衣",
+        "category": "outer",
+        "color": "卡其"
+      },
+      {
+        "name": "深蓝阔腿裤",
+        "category": "bottom",
+        "color": "深蓝"
+      }
+    ],
+    "expected": {
+      "verdict": "buy"
+    }
+  },
+  {
+    "id": "pk-08",
+    "category": "multi_item_pk",
+    "mode": "pk",
+    "title": "多款二选一/三选一PK-8",
+    "candidates": [
+      "A",
+      "B",
+      "C"
+    ],
+    "wardrobe": [
+      {
+        "name": "卡其风衣",
+        "category": "outer",
+        "color": "卡其"
+      },
+      {
+        "name": "深蓝阔腿裤",
+        "category": "bottom",
+        "color": "深蓝"
+      }
+    ],
+    "expected": {
+      "verdict": "buy"
+    }
+  },
+  {
+    "id": "pk-09",
+    "category": "multi_item_pk",
+    "mode": "pk",
+    "title": "多款二选一/三选一PK-9",
+    "candidates": [
+      "A",
+      "B"
+    ],
+    "wardrobe": [
+      {
+        "name": "卡其风衣",
+        "category": "outer",
+        "color": "卡其"
+      },
+      {
+        "name": "深蓝阔腿裤",
+        "category": "bottom",
+        "color": "深蓝"
+      }
+    ],
+    "expected": {
+      "verdict": "buy"
+    }
+  },
+  {
+    "id": "pk-10",
+    "category": "multi_item_pk",
+    "mode": "pk",
+    "title": "多款二选一/三选一PK-10",
+    "candidates": [
+      "A",
+      "B",
+      "C"
+    ],
+    "wardrobe": [
+      {
+        "name": "卡其风衣",
+        "category": "outer",
+        "color": "卡其"
+      },
+      {
+        "name": "深蓝阔腿裤",
+        "category": "bottom",
+        "color": "深蓝"
+      }
+    ],
+    "expected": {
+      "verdict": "all_run"
+    }
+  },
+  {
+    "id": "pk-11",
+    "category": "multi_item_pk",
+    "mode": "pk",
+    "title": "多款二选一/三选一PK-11",
+    "candidates": [
+      "A",
+      "B"
+    ],
+    "wardrobe": [
+      {
+        "name": "卡其风衣",
+        "category": "outer",
+        "color": "卡其"
+      },
+      {
+        "name": "深蓝阔腿裤",
+        "category": "bottom",
+        "color": "深蓝"
+      }
+    ],
+    "expected": {
+      "verdict": "buy"
+    }
+  },
+  {
+    "id": "pk-12",
+    "category": "multi_item_pk",
+    "mode": "pk",
+    "title": "多款二选一/三选一PK-12",
+    "candidates": [
+      "A",
+      "B",
+      "C"
+    ],
+    "wardrobe": [
+      {
+        "name": "卡其风衣",
+        "category": "outer",
+        "color": "卡其"
+      },
+      {
+        "name": "深蓝阔腿裤",
+        "category": "bottom",
+        "color": "深蓝"
+      }
+    ],
+    "expected": {
+      "verdict": "buy"
+    }
+  },
+  {
+    "id": "pk-13",
+    "category": "multi_item_pk",
+    "mode": "pk",
+    "title": "多款二选一/三选一PK-13",
+    "candidates": [
+      "A",
+      "B"
+    ],
+    "wardrobe": [
+      {
+        "name": "卡其风衣",
+        "category": "outer",
+        "color": "卡其"
+      },
+      {
+        "name": "深蓝阔腿裤",
+        "category": "bottom",
+        "color": "深蓝"
+      }
+    ],
+    "expected": {
+      "verdict": "buy"
+    }
+  },
+  {
+    "id": "pk-14",
+    "category": "multi_item_pk",
+    "mode": "pk",
+    "title": "多款二选一/三选一PK-14",
+    "candidates": [
+      "A",
+      "B",
+      "C"
+    ],
+    "wardrobe": [
+      {
+        "name": "卡其风衣",
+        "category": "outer",
+        "color": "卡其"
+      },
+      {
+        "name": "深蓝阔腿裤",
+        "category": "bottom",
+        "color": "深蓝"
+      }
+    ],
+    "expected": {
+      "verdict": "buy"
+    }
+  },
+  {
+    "id": "pk-15",
+    "category": "multi_item_pk",
+    "mode": "pk",
+    "title": "多款二选一/三选一PK-15",
+    "candidates": [
+      "A",
+      "B"
+    ],
+    "wardrobe": [
+      {
+        "name": "卡其风衣",
+        "category": "outer",
+        "color": "卡其"
+      },
+      {
+        "name": "深蓝阔腿裤",
+        "category": "bottom",
+        "color": "深蓝"
+      }
+    ],
+    "expected": {
+      "verdict": "all_run"
+    }
+  },
+  {
+    "id": "match-01",
+    "category": "wardrobe_match",
+    "mode": "single",
+    "title": "衣橱真实搭配防幻觉-1",
+    "wardrobe": [
+      {
+        "name": "米白针织衫",
+        "category": "top",
+        "color": "米白"
+      },
+      {
+        "name": "炭灰羊毛西裤",
+        "category": "bottom",
+        "color": "炭灰"
+      }
+    ],
+    "expected": {
+      "verdict": "buy"
+    }
+  },
+  {
+    "id": "match-02",
+    "category": "wardrobe_match",
+    "mode": "single",
+    "title": "衣橱真实搭配防幻觉-2",
+    "wardrobe": [
+      {
+        "name": "米白针织衫",
+        "category": "top",
+        "color": "米白"
+      },
+      {
+        "name": "炭灰羊毛西裤",
+        "category": "bottom",
+        "color": "炭灰"
+      }
+    ],
+    "expected": {
+      "verdict": "buy"
+    }
+  },
+  {
+    "id": "match-03",
+    "category": "wardrobe_match",
+    "mode": "single",
+    "title": "衣橱真实搭配防幻觉-3",
+    "wardrobe": [
+      {
+        "name": "米白针织衫",
+        "category": "top",
+        "color": "米白"
+      },
+      {
+        "name": "炭灰羊毛西裤",
+        "category": "bottom",
+        "color": "炭灰"
+      }
+    ],
+    "expected": {
+      "verdict": "buy"
+    }
+  },
+  {
+    "id": "match-04",
+    "category": "wardrobe_match",
+    "mode": "single",
+    "title": "衣橱真实搭配防幻觉-4",
+    "wardrobe": [
+      {
+        "name": "米白针织衫",
+        "category": "top",
+        "color": "米白"
+      },
+      {
+        "name": "炭灰羊毛西裤",
+        "category": "bottom",
+        "color": "炭灰"
+      }
+    ],
+    "expected": {
+      "verdict": "buy"
+    }
+  },
+  {
+    "id": "match-05",
+    "category": "wardrobe_match",
+    "mode": "single",
+    "title": "衣橱真实搭配防幻觉-5",
+    "wardrobe": [
+      {
+        "name": "米白针织衫",
+        "category": "top",
+        "color": "米白"
+      },
+      {
+        "name": "炭灰羊毛西裤",
+        "category": "bottom",
+        "color": "炭灰"
+      }
+    ],
+    "expected": {
+      "verdict": "buy"
+    }
+  },
+  {
+    "id": "match-06",
+    "category": "wardrobe_match",
+    "mode": "single",
+    "title": "衣橱真实搭配防幻觉-6",
+    "wardrobe": [
+      {
+        "name": "米白针织衫",
+        "category": "top",
+        "color": "米白"
+      },
+      {
+        "name": "炭灰羊毛西裤",
+        "category": "bottom",
+        "color": "炭灰"
+      }
+    ],
+    "expected": {
+      "verdict": "buy"
+    }
+  },
+  {
+    "id": "match-07",
+    "category": "wardrobe_match",
+    "mode": "single",
+    "title": "衣橱真实搭配防幻觉-7",
+    "wardrobe": [
+      {
+        "name": "米白针织衫",
+        "category": "top",
+        "color": "米白"
+      },
+      {
+        "name": "炭灰羊毛西裤",
+        "category": "bottom",
+        "color": "炭灰"
+      }
+    ],
+    "expected": {
+      "verdict": "buy"
+    }
+  },
+  {
+    "id": "match-08",
+    "category": "wardrobe_match",
+    "mode": "single",
+    "title": "衣橱真实搭配防幻觉-8",
+    "wardrobe": [
+      {
+        "name": "米白针织衫",
+        "category": "top",
+        "color": "米白"
+      },
+      {
+        "name": "炭灰羊毛西裤",
+        "category": "bottom",
+        "color": "炭灰"
+      }
+    ],
+    "expected": {
+      "verdict": "buy"
+    }
+  },
+  {
+    "id": "match-09",
+    "category": "wardrobe_match",
+    "mode": "single",
+    "title": "衣橱真实搭配防幻觉-9",
+    "wardrobe": [
+      {
+        "name": "米白针织衫",
+        "category": "top",
+        "color": "米白"
+      },
+      {
+        "name": "炭灰羊毛西裤",
+        "category": "bottom",
+        "color": "炭灰"
+      }
+    ],
+    "expected": {
+      "verdict": "buy"
+    }
+  },
+  {
+    "id": "match-10",
+    "category": "wardrobe_match",
+    "mode": "single",
+    "title": "衣橱真实搭配防幻觉-10",
+    "wardrobe": [
+      {
+        "name": "米白针织衫",
+        "category": "top",
+        "color": "米白"
+      },
+      {
+        "name": "炭灰羊毛西裤",
+        "category": "bottom",
+        "color": "炭灰"
+      }
+    ],
+    "expected": {
+      "verdict": "buy"
+    }
+  },
+  {
+    "id": "match-11",
+    "category": "wardrobe_match",
+    "mode": "single",
+    "title": "衣橱真实搭配防幻觉-11",
+    "wardrobe": [
+      {
+        "name": "米白针织衫",
+        "category": "top",
+        "color": "米白"
+      },
+      {
+        "name": "炭灰羊毛西裤",
+        "category": "bottom",
+        "color": "炭灰"
+      }
+    ],
+    "expected": {
+      "verdict": "buy"
+    }
+  },
+  {
+    "id": "match-12",
+    "category": "wardrobe_match",
+    "mode": "single",
+    "title": "衣橱真实搭配防幻觉-12",
+    "wardrobe": [
+      {
+        "name": "米白针织衫",
+        "category": "top",
+        "color": "米白"
+      },
+      {
+        "name": "炭灰羊毛西裤",
+        "category": "bottom",
+        "color": "炭灰"
+      }
+    ],
+    "expected": {
+      "verdict": "buy"
+    }
+  },
+  {
+    "id": "match-13",
+    "category": "wardrobe_match",
+    "mode": "single",
+    "title": "衣橱真实搭配防幻觉-13",
+    "wardrobe": [
+      {
+        "name": "米白针织衫",
+        "category": "top",
+        "color": "米白"
+      },
+      {
+        "name": "炭灰羊毛西裤",
+        "category": "bottom",
+        "color": "炭灰"
+      }
+    ],
+    "expected": {
+      "verdict": "buy"
+    }
+  },
+  {
+    "id": "match-14",
+    "category": "wardrobe_match",
+    "mode": "single",
+    "title": "衣橱真实搭配防幻觉-14",
+    "wardrobe": [
+      {
+        "name": "米白针织衫",
+        "category": "top",
+        "color": "米白"
+      },
+      {
+        "name": "炭灰羊毛西裤",
+        "category": "bottom",
+        "color": "炭灰"
+      }
+    ],
+    "expected": {
+      "verdict": "buy"
+    }
+  },
+  {
+    "id": "match-15",
+    "category": "wardrobe_match",
+    "mode": "single",
+    "title": "衣橱真实搭配防幻觉-15",
+    "wardrobe": [
+      {
+        "name": "米白针织衫",
+        "category": "top",
+        "color": "米白"
+      },
+      {
+        "name": "炭灰羊毛西裤",
+        "category": "bottom",
+        "color": "炭灰"
+      }
+    ],
+    "expected": {
+      "verdict": "buy"
+    }
+  },
+  {
+    "id": "cold-01",
+    "category": "empty_wardrobe_cold_start",
+    "mode": "single",
+    "title": "空衣橱冷启动防误判-1",
+    "wardrobe": [],
+    "expected": {
+      "verdict": "caution",
+      "missing_evidence": [
+        "衣橱单品数量不足，暂无法确认真实搭配闭环"
+      ]
+    }
+  },
+  {
+    "id": "cold-02",
+    "category": "empty_wardrobe_cold_start",
+    "mode": "single",
+    "title": "空衣橱冷启动防误判-2",
+    "wardrobe": [],
+    "expected": {
+      "verdict": "caution",
+      "missing_evidence": [
+        "衣橱单品数量不足，暂无法确认真实搭配闭环"
+      ]
+    }
+  },
+  {
+    "id": "cold-03",
+    "category": "empty_wardrobe_cold_start",
+    "mode": "single",
+    "title": "空衣橱冷启动防误判-3",
+    "wardrobe": [],
+    "expected": {
+      "verdict": "caution",
+      "missing_evidence": [
+        "衣橱单品数量不足，暂无法确认真实搭配闭环"
+      ]
+    }
+  },
+  {
+    "id": "cold-04",
+    "category": "empty_wardrobe_cold_start",
+    "mode": "single",
+    "title": "空衣橱冷启动防误判-4",
+    "wardrobe": [],
+    "expected": {
+      "verdict": "caution",
+      "missing_evidence": [
+        "衣橱单品数量不足，暂无法确认真实搭配闭环"
+      ]
+    }
+  },
+  {
+    "id": "cold-05",
+    "category": "empty_wardrobe_cold_start",
+    "mode": "single",
+    "title": "空衣橱冷启动防误判-5",
+    "wardrobe": [],
+    "expected": {
+      "verdict": "caution",
+      "missing_evidence": [
+        "衣橱单品数量不足，暂无法确认真实搭配闭环"
+      ]
+    }
+  },
+  {
+    "id": "arrival-01",
+    "category": "arrival_review",
+    "mode": "verify_arrival",
+    "title": "到货实拍留退复核-1",
+    "wardrobe": [
+      {
+        "name": "米色衬衫",
+        "category": "top",
+        "color": "米白"
+      },
+      {
+        "name": "黑色西裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "keep"
+    }
+  },
+  {
+    "id": "arrival-02",
+    "category": "arrival_review",
+    "mode": "verify_arrival",
+    "title": "到货实拍留退复核-2",
+    "wardrobe": [
+      {
+        "name": "米色衬衫",
+        "category": "top",
+        "color": "米白"
+      },
+      {
+        "name": "黑色西裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "return"
+    }
+  },
+  {
+    "id": "arrival-03",
+    "category": "arrival_review",
+    "mode": "verify_arrival",
+    "title": "到货实拍留退复核-3",
+    "wardrobe": [
+      {
+        "name": "米色衬衫",
+        "category": "top",
+        "color": "米白"
+      },
+      {
+        "name": "黑色西裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "keep"
+    }
+  },
+  {
+    "id": "arrival-04",
+    "category": "arrival_review",
+    "mode": "verify_arrival",
+    "title": "到货实拍留退复核-4",
+    "wardrobe": [
+      {
+        "name": "米色衬衫",
+        "category": "top",
+        "color": "米白"
+      },
+      {
+        "name": "黑色西裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "return"
+    }
+  },
+  {
+    "id": "arrival-05",
+    "category": "arrival_review",
+    "mode": "verify_arrival",
+    "title": "到货实拍留退复核-5",
+    "wardrobe": [
+      {
+        "name": "米色衬衫",
+        "category": "top",
+        "color": "米白"
+      },
+      {
+        "name": "黑色西裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "keep"
+    }
+  },
+  {
+    "id": "arrival-06",
+    "category": "arrival_review",
+    "mode": "verify_arrival",
+    "title": "到货实拍留退复核-6",
+    "wardrobe": [
+      {
+        "name": "米色衬衫",
+        "category": "top",
+        "color": "米白"
+      },
+      {
+        "name": "黑色西裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "return"
+    }
+  },
+  {
+    "id": "arrival-07",
+    "category": "arrival_review",
+    "mode": "verify_arrival",
+    "title": "到货实拍留退复核-7",
+    "wardrobe": [
+      {
+        "name": "米色衬衫",
+        "category": "top",
+        "color": "米白"
+      },
+      {
+        "name": "黑色西裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "keep"
+    }
+  },
+  {
+    "id": "arrival-08",
+    "category": "arrival_review",
+    "mode": "verify_arrival",
+    "title": "到货实拍留退复核-8",
+    "wardrobe": [
+      {
+        "name": "米色衬衫",
+        "category": "top",
+        "color": "米白"
+      },
+      {
+        "name": "黑色西裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "return"
+    }
+  },
+  {
+    "id": "arrival-09",
+    "category": "arrival_review",
+    "mode": "verify_arrival",
+    "title": "到货实拍留退复核-9",
+    "wardrobe": [
+      {
+        "name": "米色衬衫",
+        "category": "top",
+        "color": "米白"
+      },
+      {
+        "name": "黑色西裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "keep"
+    }
+  },
+  {
+    "id": "arrival-10",
+    "category": "arrival_review",
+    "mode": "verify_arrival",
+    "title": "到货实拍留退复核-10",
+    "wardrobe": [
+      {
+        "name": "米色衬衫",
+        "category": "top",
+        "color": "米白"
+      },
+      {
+        "name": "黑色西裤",
+        "category": "bottom",
+        "color": "黑色"
+      }
+    ],
+    "expected": {
+      "verdict": "return"
+    }
+  },
+  {
+    "id": "pref-01",
+    "category": "historical_preference",
+    "mode": "single",
+    "title": "历史避雷与退货记忆复用-1",
+    "wardrobe": [
+      {
+        "name": "基础白T",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "牛仔直筒裤",
+        "category": "bottom",
+        "color": "蓝色"
+      }
+    ],
+    "pitfalls": [
+      "聚酯纤维高于60%易闷热起球",
+      "肩宽小于42cm显紧绷"
+    ],
+    "past_decisions": [
+      {
+        "mode": "verify_arrival",
+        "verdict": "return",
+        "decision_status": "returned",
+        "reason": "面料偏薄透肉"
+      }
+    ],
+    "expected": {
+      "verdict": "caution",
+      "suggested_pitfalls": [
+        "避免高比例化纤易起球面料"
+      ]
+    }
+  },
+  {
+    "id": "pref-02",
+    "category": "historical_preference",
+    "mode": "single",
+    "title": "历史避雷与退货记忆复用-2",
+    "wardrobe": [
+      {
+        "name": "基础白T",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "牛仔直筒裤",
+        "category": "bottom",
+        "color": "蓝色"
+      }
+    ],
+    "pitfalls": [
+      "聚酯纤维高于60%易闷热起球",
+      "肩宽小于42cm显紧绷"
+    ],
+    "past_decisions": [
+      {
+        "mode": "verify_arrival",
+        "verdict": "return",
+        "decision_status": "returned",
+        "reason": "面料偏薄透肉"
+      }
+    ],
+    "expected": {
+      "verdict": "caution",
+      "suggested_pitfalls": [
+        "避免高比例化纤易起球面料"
+      ]
+    }
+  },
+  {
+    "id": "pref-03",
+    "category": "historical_preference",
+    "mode": "single",
+    "title": "历史避雷与退货记忆复用-3",
+    "wardrobe": [
+      {
+        "name": "基础白T",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "牛仔直筒裤",
+        "category": "bottom",
+        "color": "蓝色"
+      }
+    ],
+    "pitfalls": [
+      "聚酯纤维高于60%易闷热起球",
+      "肩宽小于42cm显紧绷"
+    ],
+    "past_decisions": [
+      {
+        "mode": "verify_arrival",
+        "verdict": "return",
+        "decision_status": "returned",
+        "reason": "面料偏薄透肉"
+      }
+    ],
+    "expected": {
+      "verdict": "caution",
+      "suggested_pitfalls": [
+        "避免高比例化纤易起球面料"
+      ]
+    }
+  },
+  {
+    "id": "pref-04",
+    "category": "historical_preference",
+    "mode": "single",
+    "title": "历史避雷与退货记忆复用-4",
+    "wardrobe": [
+      {
+        "name": "基础白T",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "牛仔直筒裤",
+        "category": "bottom",
+        "color": "蓝色"
+      }
+    ],
+    "pitfalls": [
+      "聚酯纤维高于60%易闷热起球",
+      "肩宽小于42cm显紧绷"
+    ],
+    "past_decisions": [
+      {
+        "mode": "verify_arrival",
+        "verdict": "return",
+        "decision_status": "returned",
+        "reason": "面料偏薄透肉"
+      }
+    ],
+    "expected": {
+      "verdict": "caution",
+      "suggested_pitfalls": [
+        "避免高比例化纤易起球面料"
+      ]
+    }
+  },
+  {
+    "id": "pref-05",
+    "category": "historical_preference",
+    "mode": "single",
+    "title": "历史避雷与退货记忆复用-5",
+    "wardrobe": [
+      {
+        "name": "基础白T",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "牛仔直筒裤",
+        "category": "bottom",
+        "color": "蓝色"
+      }
+    ],
+    "pitfalls": [
+      "聚酯纤维高于60%易闷热起球",
+      "肩宽小于42cm显紧绷"
+    ],
+    "past_decisions": [
+      {
+        "mode": "verify_arrival",
+        "verdict": "return",
+        "decision_status": "returned",
+        "reason": "面料偏薄透肉"
+      }
+    ],
+    "expected": {
+      "verdict": "caution",
+      "suggested_pitfalls": [
+        "避免高比例化纤易起球面料"
+      ]
+    }
+  },
+  {
+    "id": "pref-06",
+    "category": "historical_preference",
+    "mode": "single",
+    "title": "历史避雷与退货记忆复用-6",
+    "wardrobe": [
+      {
+        "name": "基础白T",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "牛仔直筒裤",
+        "category": "bottom",
+        "color": "蓝色"
+      }
+    ],
+    "pitfalls": [
+      "聚酯纤维高于60%易闷热起球",
+      "肩宽小于42cm显紧绷"
+    ],
+    "past_decisions": [
+      {
+        "mode": "verify_arrival",
+        "verdict": "return",
+        "decision_status": "returned",
+        "reason": "面料偏薄透肉"
+      }
+    ],
+    "expected": {
+      "verdict": "caution",
+      "suggested_pitfalls": [
+        "避免高比例化纤易起球面料"
+      ]
+    }
+  },
+  {
+    "id": "pref-07",
+    "category": "historical_preference",
+    "mode": "single",
+    "title": "历史避雷与退货记忆复用-7",
+    "wardrobe": [
+      {
+        "name": "基础白T",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "牛仔直筒裤",
+        "category": "bottom",
+        "color": "蓝色"
+      }
+    ],
+    "pitfalls": [
+      "聚酯纤维高于60%易闷热起球",
+      "肩宽小于42cm显紧绷"
+    ],
+    "past_decisions": [
+      {
+        "mode": "verify_arrival",
+        "verdict": "return",
+        "decision_status": "returned",
+        "reason": "面料偏薄透肉"
+      }
+    ],
+    "expected": {
+      "verdict": "caution",
+      "suggested_pitfalls": [
+        "避免高比例化纤易起球面料"
+      ]
+    }
+  },
+  {
+    "id": "pref-08",
+    "category": "historical_preference",
+    "mode": "single",
+    "title": "历史避雷与退货记忆复用-8",
+    "wardrobe": [
+      {
+        "name": "基础白T",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "牛仔直筒裤",
+        "category": "bottom",
+        "color": "蓝色"
+      }
+    ],
+    "pitfalls": [
+      "聚酯纤维高于60%易闷热起球",
+      "肩宽小于42cm显紧绷"
+    ],
+    "past_decisions": [
+      {
+        "mode": "verify_arrival",
+        "verdict": "return",
+        "decision_status": "returned",
+        "reason": "面料偏薄透肉"
+      }
+    ],
+    "expected": {
+      "verdict": "caution",
+      "suggested_pitfalls": [
+        "避免高比例化纤易起球面料"
+      ]
+    }
+  },
+  {
+    "id": "pref-09",
+    "category": "historical_preference",
+    "mode": "single",
+    "title": "历史避雷与退货记忆复用-9",
+    "wardrobe": [
+      {
+        "name": "基础白T",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "牛仔直筒裤",
+        "category": "bottom",
+        "color": "蓝色"
+      }
+    ],
+    "pitfalls": [
+      "聚酯纤维高于60%易闷热起球",
+      "肩宽小于42cm显紧绷"
+    ],
+    "past_decisions": [
+      {
+        "mode": "verify_arrival",
+        "verdict": "return",
+        "decision_status": "returned",
+        "reason": "面料偏薄透肉"
+      }
+    ],
+    "expected": {
+      "verdict": "caution",
+      "suggested_pitfalls": [
+        "避免高比例化纤易起球面料"
+      ]
+    }
+  },
+  {
+    "id": "pref-10",
+    "category": "historical_preference",
+    "mode": "single",
+    "title": "历史避雷与退货记忆复用-10",
+    "wardrobe": [
+      {
+        "name": "基础白T",
+        "category": "top",
+        "color": "白色"
+      },
+      {
+        "name": "牛仔直筒裤",
+        "category": "bottom",
+        "color": "蓝色"
+      }
+    ],
+    "pitfalls": [
+      "聚酯纤维高于60%易闷热起球",
+      "肩宽小于42cm显紧绷"
+    ],
+    "past_decisions": [
+      {
+        "mode": "verify_arrival",
+        "verdict": "return",
+        "decision_status": "returned",
+        "reason": "面料偏薄透肉"
+      }
+    ],
+    "expected": {
+      "verdict": "caution",
+      "suggested_pitfalls": [
+        "避免高比例化纤易起球面料"
+      ]
+    }
+  }
+]

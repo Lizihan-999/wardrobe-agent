@@ -3,6 +3,7 @@ from __future__ import annotations
 import io
 import math
 import secrets
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -13,6 +14,8 @@ from ..config import settings
 from ..errors import BizError
 from ..models import MultiCropDraft, UploadedImage, WardrobeItem
 
+# 目标机器为小内存单机，限制同时解码的原图数量。
+_decoders = threading.BoundedSemaphore(2)
 _ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
 # 具名 BBox 归一化容忍的越界范围（MASTER_PLAN 3.3）
 _BBOX_TOLERANCE = 0.005
@@ -23,7 +26,7 @@ _CROP_MARGIN = 0.04
 
 
 def _new_id(prefix: str) -> str:
-    return f"{prefix}_{secrets.token_hex(4)}"
+    return f"{prefix}_{secrets.token_hex(16)}"
 
 
 def _date_dir() -> str:
@@ -43,10 +46,13 @@ def open_image_file(storage_path: str) -> Image.Image:
     path = uploads_root() / storage_path
     if not path.is_file():
         raise BizError("IMAGE_NOT_FOUND", "图片文件不存在", status_code=404)
-    return Image.open(path).convert("RGB")
+    with Image.open(path) as raw:
+        return raw.convert("RGB")
 
 
 def process_upload(user_id: int, filename: str, data: bytes, db: Session) -> dict:
+    if not settings.demo_mode and db.query(UploadedImage).filter_by(user_id=user_id).count() >= settings.max_user_images:
+        raise BizError("STORAGE_LIMIT", "已达到内测图片上限", 429)
     if len(data) > settings.max_image_bytes:
         raise BizError("IMAGE_TOO_LARGE", "单文件超过 10MB 上限", status_code=413)
 
@@ -62,9 +68,14 @@ def process_upload(user_id: int, filename: str, data: bytes, db: Session) -> dic
     except Exception:
         raise BizError("INVALID_IMAGE", "无法解析图片文件", status_code=400) from None
 
-    img = ImageOps.exif_transpose(Image.open(io.BytesIO(data)))
-    img = img.convert("RGB")
-    img.thumbnail((settings.max_image_side, settings.max_image_side))
+    try:
+        with _decoders, Image.open(io.BytesIO(data)) as original:
+            original.draft("RGB", (settings.max_image_side, settings.max_image_side))
+            img = ImageOps.exif_transpose(original).convert("RGB")
+            img.thumbnail((settings.max_image_side, settings.max_image_side))
+            img.info.clear()
+    except (OSError, ValueError, Image.DecompressionBombError):
+        raise BizError("INVALID_IMAGE", "图片损坏，请换一张") from None
     width, height = img.size
 
     image_id = _new_id("img")
@@ -87,6 +98,14 @@ def process_upload(user_id: int, filename: str, data: bytes, db: Session) -> dic
     db.add(record)
     db.commit()
     return serialize_image(record)
+
+
+def discard_upload(db: Session, user_id: int, image_id: str) -> None:
+    record = db.query(UploadedImage).filter_by(user_id=user_id, image_id=image_id).one()
+    path = uploads_root() / record.storage_path
+    db.delete(record)
+    db.commit()
+    path.unlink(missing_ok=True)
 
 
 def serialize_image(record: UploadedImage) -> dict:
@@ -159,26 +178,26 @@ def _crop_box_with_margin(box: tuple[int, int, int, int], size: tuple[int, int])
 
 
 def _save_crop(img: Image.Image, box: tuple[int, int, int, int], user_id: int, db: Session) -> tuple[str, str]:
-    crop = img.crop(box)
-    crop_id = _new_id("crop")
-    day = _date_dir()
-    out_dir = _ensure_dir(uploads_root() / "crops" / day)
-    fname = f"{crop_id}.jpg"
-    crop.save(out_dir / fname, "JPEG", quality=88)
-    storage_path = f"crops/{day}/{fname}"
-    image_url = f"/uploads/{storage_path}"
+    with img.crop(box) as crop:
+        crop_id = _new_id("crop")
+        day = _date_dir()
+        out_dir = _ensure_dir(uploads_root() / "crops" / day)
+        fname = f"{crop_id}.jpg"
+        crop.save(out_dir / fname, "JPEG", quality=88)
+        storage_path = f"crops/{day}/{fname}"
+        image_url = f"/uploads/{storage_path}"
 
-    record = UploadedImage(
-        image_id=crop_id,
-        user_id=user_id,
-        storage_path=storage_path,
-        image_url=image_url,
-        width=crop.size[0],
-        height=crop.size[1],
-        file_size=(out_dir / fname).stat().st_size,
-    )
-    db.add(record)
-    return crop_id, image_url
+        record = UploadedImage(
+            image_id=crop_id,
+            user_id=user_id,
+            storage_path=storage_path,
+            image_url=image_url,
+            width=crop.size[0],
+            height=crop.size[1],
+            file_size=(out_dir / fname).stat().st_size,
+        )
+        db.add(record)
+        return crop_id, image_url
 
 
 def create_multi_analysis(user_id: int, image_id: str, note: str, db: Session, agent) -> dict:
@@ -188,100 +207,110 @@ def create_multi_analysis(user_id: int, image_id: str, note: str, db: Session, a
     if not source:
         raise BizError("IMAGE_NOT_FOUND", "图片不存在", status_code=404)
 
-    img = open_image_file(source.storage_path)
-    size = (source.width, source.height)
+    if not settings.demo_mode:
+        used = db.query(UploadedImage).filter_by(user_id=user_id).count()
+        if used + 1 > settings.max_user_images:
+            raise BizError("STORAGE_LIMIT", "已达到内测图片上限", 429)
 
+    size = (source.width, source.height)
     raw_items = agent.analyze_multi(db=db, user_id=user_id, image_id=image_id, size=size, note=note)
     analysis_id = _new_id("an")
 
     drafts: list[dict] = []
     warnings: list[str] = []
 
-    for item in raw_items:
-        bbox = item.get("bbox")
-        try:
-            box = normalize_bbox(bbox, item.get("coord_space", "norm1000"), size)
-            final_box = _crop_box_with_margin(box, size)
-            if final_box[2] - final_box[0] < _MIN_CROP_PX or final_box[3] - final_box[1] < _MIN_CROP_PX:
-                raise ValueError("BOX_TOO_SMALL")
-            crop_id, crop_url = _save_crop(img, final_box, user_id, db)
-        except (ValueError, KeyError, TypeError):
-            warnings.append(f"已丢弃无效检测框：{item.get('name', '未命名')}")
-            continue
+    if not settings.demo_mode:
+        used = db.query(UploadedImage).filter_by(user_id=user_id).count()
+        if used + max(1, len(raw_items)) > settings.max_user_images:
+            raise BizError("STORAGE_LIMIT", "已达到内测图片上限", 429)
 
-        norm = [
-            round(final_box[0] / size[0], 4),
-            round(final_box[1] / size[1], 4),
-            round(final_box[2] / size[0], 4),
-            round(final_box[3] / size[1], 4),
-        ]
-        draft_id = _new_id("draft")
-        draft_item = {
-            "name": item.get("name", "未命名单品"),
-            "category": item.get("category", "top"),
-            "color": item.get("color", ""),
-            "seasons": item.get("seasons", []),
-            "tags": item.get("tags", []),
-        }
-        db.add(
-            MultiCropDraft(
-                draft_id=draft_id,
-                analysis_id=analysis_id,
-                user_id=user_id,
-                source_image_id=image_id,
-                crop_image_id=crop_id,
-                crop_image_url=crop_url,
-                bbox_norm_json=norm,
-                draft_item_json=draft_item,
-            )
-        )
-        drafts.append(
-            {
-                "draft_id": draft_id,
-                "name": draft_item["name"],
-                "category": draft_item["category"],
-                "color": draft_item["color"],
-                "seasons": draft_item["seasons"],
-                "tags": draft_item["tags"],
-                "bbox_norm": norm,
-                "crop_image_url": crop_url,
-                "needs_review": bool(item.get("occluded", False)),
-                "warnings": [],
-            }
-        )
+    with open_image_file(source.storage_path) as img:
 
-    if not drafts:
-        # 全部无效 → 优雅回退为整图草稿
-        full_box = (0, 0, size[0], size[1])
-        crop_id, crop_url = _save_crop(img, full_box, user_id, db)
-        draft_id = _new_id("draft")
-        db.add(
-            MultiCropDraft(
-                draft_id=draft_id,
-                analysis_id=analysis_id,
-                user_id=user_id,
-                source_image_id=image_id,
-                crop_image_id=crop_id,
-                crop_image_url=crop_url,
-                bbox_norm_json=[0.0, 0.0, 1.0, 1.0],
-                draft_item_json={"name": "整图单品", "category": "top", "color": "", "seasons": [], "tags": []},
-            )
-        )
-        drafts.append(
-            {
-                "draft_id": draft_id,
-                "name": "整图单品",
-                "category": "top",
-                "color": "",
-                "seasons": [],
-                "tags": [],
-                "bbox_norm": [0.0, 0.0, 1.0, 1.0],
-                "crop_image_url": crop_url,
-                "needs_review": False,
-                "warnings": [],
+        for item in raw_items:
+            bbox = item.get("bbox")
+            try:
+                box = normalize_bbox(bbox, item.get("coord_space", "norm1000"), size)
+                final_box = _crop_box_with_margin(box, size)
+                if final_box[2] - final_box[0] < _MIN_CROP_PX or final_box[3] - final_box[1] < _MIN_CROP_PX:
+                    raise ValueError("BOX_TOO_SMALL")
+                crop_id, crop_url = _save_crop(img, final_box, user_id, db)
+            except (ValueError, KeyError, TypeError):
+                warnings.append(f"已丢弃无效检测框：{item.get('name', '未命名')}")
+                continue
+
+            norm = [
+                round(final_box[0] / size[0], 4),
+                round(final_box[1] / size[1], 4),
+                round(final_box[2] / size[0], 4),
+                round(final_box[3] / size[1], 4),
+            ]
+            draft_id = _new_id("draft")
+            draft_item = {
+                "name": item.get("name", "未命名单品"),
+                "category": item.get("category", "top"),
+                "color": item.get("color", ""),
+                "seasons": item.get("seasons", []),
+                "tags": item.get("tags", []),
             }
-        )
-        warnings.append("未能自动拆分多件边界，已保留整图供确认")
+            db.add(
+                MultiCropDraft(
+                    draft_id=draft_id,
+                    analysis_id=analysis_id,
+                    user_id=user_id,
+                    source_image_id=image_id,
+                    crop_image_id=crop_id,
+                    crop_image_url=crop_url,
+                    bbox_norm_json=norm,
+                    draft_item_json=draft_item,
+                )
+            )
+            drafts.append(
+                {
+                    "draft_id": draft_id,
+                    "name": draft_item["name"],
+                    "category": draft_item["category"],
+                    "color": draft_item["color"],
+                    "seasons": draft_item["seasons"],
+                    "tags": draft_item["tags"],
+                    "bbox_norm": norm,
+                    "crop_image_url": crop_url,
+                    "needs_review": bool(item.get("occluded", False)),
+                    "warnings": [],
+                }
+            )
+
+        if not drafts:
+            # 全部无效 → 优雅回退为整图草稿
+            full_box = (0, 0, size[0], size[1])
+            crop_id, crop_url = _save_crop(img, full_box, user_id, db)
+            draft_id = _new_id("draft")
+            db.add(
+                MultiCropDraft(
+                    draft_id=draft_id,
+                    analysis_id=analysis_id,
+                    user_id=user_id,
+                    source_image_id=image_id,
+                    crop_image_id=crop_id,
+                    crop_image_url=crop_url,
+                    bbox_norm_json=[0.0, 0.0, 1.0, 1.0],
+                    draft_item_json={"name": "整图单品", "category": "top", "color": "", "seasons": [], "tags": []},
+                )
+            )
+            drafts.append(
+                {
+                    "draft_id": draft_id,
+                    "name": "整图单品",
+                    "category": "top",
+                    "color": "",
+                    "seasons": [],
+                    "tags": [],
+                    "bbox_norm": [0.0, 0.0, 1.0, 1.0],
+                    "crop_image_url": crop_url,
+                    "needs_review": False,
+                    "warnings": [],
+                }
+            )
+            warnings.append("未能自动拆分多件边界，已保留整图供确认")
 
     db.commit()
     return {
@@ -294,8 +323,14 @@ def create_multi_analysis(user_id: int, image_id: str, note: str, db: Session, a
     }
 
 
-def confirm_multi_drafts(user_id: int, draft_ids: list[str], db: Session) -> dict:
+def confirm_multi_drafts(
+    user_id: int,
+    draft_ids: list[str],
+    db: Session,
+    overrides: dict | None = None,
+) -> dict:
     created: list[int] = []
+    override_map = overrides or {}
     for draft_id in draft_ids:
         draft = db.query(MultiCropDraft).filter(
             MultiCropDraft.draft_id == draft_id, MultiCropDraft.user_id == user_id
@@ -310,16 +345,21 @@ def confirm_multi_drafts(user_id: int, draft_ids: list[str], db: Session) -> dic
             )
 
         meta = draft.draft_item_json or {}
+        ov = override_map.get(draft_id)
+        ov_data = ov.model_dump(exclude_unset=True) if ov is not None else {}
         item = WardrobeItem(
             user_id=user_id,
-            name=meta.get("name", "未命名单品"),
+            name=ov_data.get("name") or meta.get("name", "未命名单品"),
             image_id=draft.crop_image_id,
             image_url=draft.crop_image_url,
-            category=meta.get("category", "top"),
-            color=meta.get("color", ""),
-            seasons_json=meta.get("seasons", []),
-            tags_json=meta.get("tags", []),
-            status="active",
+            category=ov_data.get("category") or meta.get("category", "top"),
+            color=ov_data["color"] if "color" in ov_data and ov_data["color"] is not None else meta.get("color", ""),
+            seasons_json=ov_data["seasons"] if "seasons" in ov_data and ov_data["seasons"] is not None else meta.get("seasons", []),
+            tags_json=ov_data["tags"] if "tags" in ov_data and ov_data["tags"] is not None else meta.get("tags", []),
+            care_note=ov_data.get("care_note") or "",
+            status=ov_data.get("status") or "active",
+            paid_price_fen=ov_data.get("paid_price_fen"),
+            return_deadline=ov_data.get("return_deadline"),
         )
         db.add(item)
         db.flush()

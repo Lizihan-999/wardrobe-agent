@@ -8,18 +8,11 @@ function seasonViews(selected) {
   return SEASONS.map((s) => ({ text: s, on: (selected || []).indexOf(s) >= 0 }));
 }
 
-function defaultDeadline(days) {
-  const d = new Date(Date.now() + (days || 7) * 86400000);
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return d.getFullYear() + '-' + m + '-' + day;
-}
-
 function daysLeft(deadline) {
   if (!deadline) return null;
-  const end = new Date(deadline + 'T23:59:59');
-  const now = new Date();
-  return Math.max(0, Math.ceil((end - now) / 86400000));
+  const day = Date.parse(deadline + 'T00:00:00+08:00');
+  const delta = Math.floor((day + 28800000) / 86400000) - Math.floor((Date.now() + 28800000) / 86400000);
+  return delta < 0 ? '已过期' : (delta === 0 ? '今天截止' : '还剩 ' + delta + ' 天');
 }
 
 Page({
@@ -34,7 +27,7 @@ Page({
       { value: 'returned_archived', label: '已退货与归档' },
     ],
     counts: { daily: 0, active: 0, idle: 0, pending_verify: 0, returned_archived: 0 },
-    sampleLoading: false,
+    sampleLoading: false, demoMode: api.isDemo,
     categoryOptions: [{ value: 'all', label: '全部品类' }].concat(CATEGORIES.map((c) => ({ value: c, label: CATEGORY_LABEL[c] }))),
     viewItems: [],
     showAdd: false,
@@ -123,12 +116,16 @@ Page({
     this.setData({ ['singleDraft.seasons[' + i + '].on']: !this.data.singleDraft.seasons[i].on });
   },
 
+  noop() {},
+
   submitSingle() {
     const d = this.data.singleDraft;
+    if (this._savingSingle) return;
     if (!d.image || !d.name) {
       wx.showToast({ title: '请上传图片并填写名称', icon: 'none' });
       return;
     }
+    this._savingSingle = true;
     wx.showLoading({ title: '保存中' });
     api.uploadImage(d.image).then((img) => {
       return api.request({
@@ -144,7 +141,7 @@ Page({
           care_note: d.care,
           status: d.status,
           paid_price_fen: yuanToFen(d.price),
-          return_deadline: d.status === 'pending_verify' ? defaultDeadline(7) : null,
+          return_deadline: null,
         },
       });
     }).then(() => {
@@ -155,7 +152,7 @@ Page({
     }).catch((err) => {
       wx.hideLoading();
       wx.showToast({ title: err.message || '保存失败', icon: 'none' });
-    });
+    }).finally(() => { this._savingSingle = false; });
   },
 
   chooseMultiImage() {
@@ -202,10 +199,12 @@ Page({
   },
   analyzeMulti() {
     const d = this.data.multiDraft;
+    if (this._analyzingMulti) return;
     if (!d.image) {
       wx.showToast({ title: '请先上传一张平铺合照', icon: 'none' });
       return;
     }
+    this._analyzingMulti = true;
     wx.showLoading({ title: '识别多件边界' });
     api.uploadImage(d.image).then((img) => {
       return api.request({
@@ -221,6 +220,7 @@ Page({
         name: it.name,
         originalName: it.name,
         category: it.category,
+        categoryLabel: CATEGORY_LABEL[it.category] || it.category,
         color: it.color,
         seasons: it.seasons || [],
         tags: it.tags || [],
@@ -235,7 +235,7 @@ Page({
     }).catch((err) => {
       wx.hideLoading();
       wx.showToast({ title: err.message || '识别失败', icon: 'none' });
-    });
+    }).finally(() => { this._analyzingMulti = false; });
   },
   toggleMultiItem(e) {
     const i = e.currentTarget.dataset.i;
@@ -251,34 +251,30 @@ Page({
   },
 
   confirmMulti() {
+    if (this._confirmingMulti) return;
     const selected = this.data.multiDraft.items.filter((it) => it.selected);
     if (!selected.length) {
       wx.showToast({ title: '请至少勾选一件', icon: 'none' });
       return;
     }
+    this._confirmingMulti = true;
+    const overrides = {};
+    selected.forEach((it) => {
+      const ov = {};
+      if (it.name && it.name !== it.originalName) ov.name = it.name;
+      if (it.status && it.status !== 'active') {
+        ov.status = it.status;
+        if (it.status === 'pending_verify' && it.deadline) ov.return_deadline = it.deadline;
+      }
+      if (Object.keys(ov).length) overrides[it.draft_id] = ov;
+    });
+    const body = { draft_ids: selected.map((it) => it.draft_id) };
+    if (Object.keys(overrides).length) body.overrides = overrides;
     wx.showLoading({ title: '入库中' });
     api.request({
       path: '/api/wardrobe/multi/confirm',
       method: 'POST',
-      data: { draft_ids: selected.map((it) => it.draft_id) },
-    }).then((res) => {
-      const ids = res.created_item_ids || [];
-      const edits = selected
-        .map((it, i) => ({ id: ids[i], it }))
-        .filter((p) => p.id)
-        .map((p) => {
-          const body = {};
-          if (p.it.name !== p.it.originalName) body.name = p.it.name;
-          if (p.it.status !== 'active') {
-            body.status = p.it.status;
-            if (p.it.status === 'pending_verify') {
-              body.return_deadline = p.it.deadline || defaultDeadline(7);
-            }
-          }
-          return Object.keys(body).length ? { id: p.id, body } : null;
-        })
-        .filter(Boolean);
-      return Promise.all(edits.map((e2) => api.request({ path: '/api/wardrobe/' + e2.id, method: 'PUT', data: e2.body })));
+      data: body,
     }).then(() => {
       wx.hideLoading();
       this.setData({ showAdd: false, multiDraft: { image: '', note: '', result: null, items: [] } });
@@ -287,7 +283,7 @@ Page({
     }).catch((err) => {
       wx.hideLoading();
       wx.showToast({ title: err.message || '入库失败', icon: 'none' });
-    });
+    }).finally(() => { this._confirmingMulti = false; });
   },
 
   // ---- 单品详情 ----
@@ -316,6 +312,18 @@ Page({
       wx.hideLoading();
       wx.showToast({ title: err.message || '更新失败', icon: 'none' });
     });
+  },
+
+  setDeadline(e) {
+    const item = this.data.detail;
+    const date = e.detail.value;
+    api.request({ path: '/api/wardrobe/' + item.id, method: 'PUT', data: { return_deadline: date } })
+      .then(res => {
+        if (this.data.detail && item.id === this.data.detail.id) {
+          this.setData({ 'detail.return_deadline': date, 'detail.daysLeft': daysLeft(date), 'detail.version': res.version });
+        }
+        this.loadItems();
+      }).catch(err => wx.showToast({ title: err.message, icon: 'none' }));
   },
 
   startRescue() {
@@ -368,36 +376,49 @@ Page({
   },
   onVerifyNote(e) { this.setData({ 'verify.note': e.detail.value }); },
   setVerifyPersona(e) { this.setData({ 'verify.persona': e.currentTarget.dataset.p }); },
-  submitVerify() {
+  removeTryon(e) {
+    const images = this.data.verify.images.slice();
+    images.splice(e.currentTarget.dataset.i, 1);
+    this.setData({ 'verify.images': images });
+  },
+  async submitVerify() {
     const v = this.data.verify;
-    if (!v.target || !v.images.length) {
-      wx.showToast({ title: '请先上传 1~2 张试穿图', icon: 'none' });
-      return;
-    }
-    wx.showLoading({ title: '终审中' });
-    api.uploadImages(v.images).then((ids) => {
-      const ok = ids.filter(Boolean);
-      if (!ok.length) throw { message: '试穿图上传失败' };
-      return api.request({
-        path: '/api/consult/verify-arrival',
-        method: 'POST',
-        data: {
-          request_id: api.newRequestId(),
-          wardrobe_item_id: v.target.id,
-          tryon_image_ids: ok.map((x) => x.image_id),
-          persona: v.persona,
-          note: v.note,
-        },
-        timeout: 60000,
-      });
-    }).then((session) => {
-      wx.hideLoading();
+    if (this.data.verifying) return;
+    if (!v.target || !v.images.length) return wx.showToast({ title: '请先上传试穿图', icon: 'none' });
+    this.setData({ verifying: true });
+    wx.showLoading({ title: '正在比较原款与实拍', mask: true });
+    const draft = { paths: v.images, wardrobe_item_id: v.target.id, persona: v.persona, note: v.note };
+    try {
+      const session = await api.analyzeDraft(this, '/api/consult/verify-arrival', draft, ids => ({
+        wardrobe_item_id: draft.wardrobe_item_id, tryon_image_ids: ids, persona: draft.persona, note: draft.note,
+      }));
       getApp().globalData.sessionsDirty = true;
       this.setData({ 'verify.session': session });
-    }).catch((err) => {
-      wx.hideLoading();
-      wx.showToast({ title: err.message || '终审失败', icon: 'none' });
-    });
+    } catch (err) {
+      if (err.statusCode === 0 && this._pending && this._pending.id) {
+        const reqId = this._pending.id;
+        wx.showModal({
+          title: '连接中断', content: '终审可能已完成，是否尝试找回结果？',
+          success: (r) => {
+            if (!r.confirm) return;
+            api.fetchByRequest(reqId).then((session) => {
+              this._pending = null;
+              getApp().globalData.sessionsDirty = true;
+              this.setData({ 'verify.session': session });
+            }).catch((e2) => wx.showToast({ title: e2.message || '暂未完成，请重试', icon: 'none' }));
+          },
+        });
+      } else {
+        wx.showToast({ title: err.message || '请重试，已上传的图片会保留', icon: 'none' });
+      }
+    } finally { wx.hideLoading(); this.setData({ verifying: false }); }
+  },
+  feedback(e) {
+    const id = this.data.verify.session.id;
+    const helpful = e.currentTarget.dataset.vote === 'yes';
+    api.request({ path: '/api/consult/' + id + '/feedback', method: 'PUT', data: { helpful } })
+      .then(() => this.setData({ 'verify.session.helpful': helpful }))
+      .catch(err => wx.showToast({ title: err.message, icon: 'none' }));
   },
 
   verifyKeep() {
@@ -407,12 +428,13 @@ Page({
   verifyReturn() {
     const card = this.data.verify.session.verdict_card || {};
     this.setData({
-      'verifyReturn.show': true,
+      'verifyReturn.show': true, 'verifyReturn.reason': '',
       'verifyReturn.amount': v_blank(card.detected_price_fen),
       'verifyReturn.pitfalls': (card.suggested_pitfalls || []).map((t) => ({ text: t, on: false })),
     });
   },
   verifyReturnClose() { this.setData({ 'verifyReturn.show': false }); },
+  onReturnReason(e) { this.setData({ 'verifyReturn.reason': e.detail.value }); },
   onReturnAmount(e) { this.setData({ 'verifyReturn.amount': e.detail.value }); },
   toggleReturnPitfall(e) {
     const i = e.currentTarget.dataset.i;
@@ -424,12 +446,16 @@ Page({
       action: 'return_arrival',
       expected_version: v.session.version,
       expected_item_version: v.target.version,
+      reason: this.data.verifyReturn.reason.trim(),
       amount_fen: yuanToFen(this.data.verifyReturn.amount),
-      confirmed_pitfalls: this.data.verifyReturn.pitfalls.filter((p) => p.on).map((p) => p.text),
+      confirmed_pitfalls: this.data.verifyReturn.pitfalls.filter(p => p.on).map(p => p.text)
+        .concat(this.data.verifyReturn.reason.trim()).filter(Boolean),
     });
   },
 
   submitVerifyDecision(payload) {
+    if (this._verifyDeciding) return;
+    this._verifyDeciding = true;
     api.request({
       path: '/api/consult/' + this.data.verify.session.id + '/decision',
       method: 'POST',
@@ -442,7 +468,8 @@ Page({
       wx.showToast({ title: '已完成', icon: 'success' });
       this.setData({ 'verify.active': false, 'verifyReturn.show': false, detail: null });
       this.loadItems();
-    }).catch((err) => wx.showToast({ title: err.message || '操作失败', icon: 'none' }));
+    }).catch((err) => wx.showToast({ title: err.message || '操作失败', icon: 'none' }))
+      .finally(() => { this._verifyDeciding = false; });
   },
 });
 
